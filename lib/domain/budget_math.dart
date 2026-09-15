@@ -1,0 +1,58 @@
+import '../core/month.dart';
+import 'models/models.dart';
+import 'statement_period.dart';
+
+int monthIncome(Iterable<IncomeEntry> income, YearMonth month) =>
+    income.where((e) => month.contains(e.date)).fold(0, (sum, e) => sum + e.amount);
+
+int monthSpent(Iterable<Transaction> transactions, YearMonth month) =>
+    transactions.where((t) => month.contains(t.date)).fold(0, (sum, t) => sum + t.amount);
+
+int totalAssigned(Iterable<Assignment> assignments, YearMonth month) =>
+    assignments.where((a) => a.month == month.key).fold(0, (sum, a) => sum + a.amount);
+
+int toBeAssigned({
+  required Iterable<IncomeEntry> income,
+  required Iterable<Assignment> assignments,
+  required YearMonth month,
+}) =>
+    monthIncome(income, month) - totalAssigned(assignments, month);
+
+int categorySpent(Iterable<Transaction> transactions, {required int categoryId, required YearMonth month}) =>
+    transactions
+        .where((t) => t.categoryId == categoryId && month.contains(t.date))
+        .fold(0, (sum, t) => sum + t.amount);
+
+int categoryAssigned(Iterable<Assignment> assignments, {required int categoryId, required YearMonth month}) =>
+    assignments
+        .where((a) => a.categoryId == categoryId && a.month == month.key)
+        .fold(0, (sum, a) => sum + a.amount);
+
+int categoryAvailable({
+  required Iterable<Transaction> transactions,
+  required Iterable<Assignment> assignments,
+  required int categoryId,
+  required YearMonth month,
+}) =>
+    categoryAssigned(assignments, categoryId: categoryId, month: month) -
+    categorySpent(transactions, categoryId: categoryId, month: month);
+
+int cardStatementSpent(Iterable<Transaction> transactions, {required int cardId, required StatementPeriod period}) =>
+    transactions.where((t) => t.cardId == cardId && period.contains(t.date)).fold(0, (sum, t) => sum + t.amount);
+
+class CategorySpend {
+  const CategorySpend({required this.categoryId, required this.amount});
+  final int categoryId;
+  final int amount;
+}
+
+/// Spend per category within [month], sorted descending by amount.
+List<CategorySpend> spendByCategory(Iterable<Transaction> transactions, YearMonth month) {
+  final totals = <int, int>{};
+  for (final t in transactions.where((t) => month.contains(t.date))) {
+    totals.update(t.categoryId, (v) => v + t.amount, ifAbsent: () => t.amount);
+  }
+  final list = totals.entries.map((e) => CategorySpend(categoryId: e.key, amount: e.value)).toList();
+  list.sort((a, b) => b.amount.compareTo(a.amount));
+  return list;
+}
