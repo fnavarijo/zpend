@@ -47,7 +47,7 @@ core/currency.dart (Currency, toBase, parseRate, formatRate) + Money.format(curr
 - [x] Existing app runs on emulator with old data; nothing looks different except `Q` symbol
 
 ### Phase 2: Data model slices
-- [ ] Task 3: Transactions carry currency, rate, baseAmount; budget math uses baseAmount
+- [x] Task 3: Transactions carry currency, rate, baseAmount; budget math uses baseAmount
 - [ ] Task 4: Cards carry pockets, rate, $ target (model + repo)
 - [ ] Task 5: Card form: currencies, $ target, rate, R5 blocking
 

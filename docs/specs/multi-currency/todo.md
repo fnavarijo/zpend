@@ -57,13 +57,15 @@ Every task also clears the standing bar: `flutter analyze` clean, `flutter test`
 **Description:** Add `currency`, `rate`, `baseAmount` to the `Transaction` model and mapper. `TransactionRepository.add/update` take `currency` and `rate` (defaults GTQ / 1_000_000) and compute `baseAmount` with `toBase`. Switch `monthSpent`, `categorySpent`, `spendByCategory` to `baseAmount`. Audit every `.amount` read on `Transaction` across `lib/`.
 
 **Acceptance criteria:**
-- [ ] Repo round-trip preserves all three fields; `baseAmount` is always `toBase(amount, rate)` (never passed in by callers)
-- [ ] Budget math tests with a mixed GTQ/USD fixture sum `baseAmount`
-- [ ] Grep audit done: no remaining budget/insight/month code reads `Transaction.amount`
+- [x] Repo round-trip preserves all three fields; `baseAmount` is always `toBase(amount, rate)` (never passed in by callers)
+- [x] Budget math tests with a mixed GTQ/USD fixture sum `baseAmount`
+- [x] Grep audit done: no remaining budget/insight/month code reads `Transaction.amount`
 
 **Verification:**
-- [ ] `flutter test test/domain/budget_math_test.dart test/data/repositories_test.dart`
-- [ ] Full `flutter test` green
+- [x] `flutter test test/domain/budget_math_test.dart test/data/repositories_test.dart`
+- [x] Full `flutter test` green
+
+**Notes:** `baseAmount` is a getter (`toBase(amount, rate)`) on `Transaction`, so callers cannot pass an inconsistent value; the repository persists it to the `base_amount` column. Only remaining `Transaction.amount` read in budget code is `cardStatementSpent` (Task 6).
 
 **Dependencies:** 1, 2
 **Files:** `lib/domain/models/transaction.dart`, `lib/data/repositories/mappers.dart`, `lib/data/repositories/transaction_repository.dart`, `lib/domain/budget_math.dart`, tests
