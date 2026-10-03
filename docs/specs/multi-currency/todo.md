@@ -145,12 +145,14 @@ Every task also clears the standing bar: `flutter analyze` clean, `flutter test`
 **Description:** Append `cardUsd` to `AlertScope`. In `AlertService.evaluateAfterTransaction`, evaluate the card scope matching the transaction's currency: `card` + `targetAmount` for GTQ, `cardUsd` + `usdTargetAmount` for USD, with consumed from `cardStatementSpent(currency:)`. Alert text uses the pocket currency. Category/month alerts use `baseAmount` (already via Task 3).
 
 **Acceptance criteria:**
-- [ ] `AlertScope.cardUsd.index == 3` (existing indexes unchanged)
-- [ ] Crossing 75 %/100 % of a $ target fires exactly one `cardUsd` alert each per statement; Q-pocket alerts on the same card unaffected
-- [ ] Alert body reads like `$150.00 of $200.00 this statement`
+- [x] `AlertScope.cardUsd.index == 3` (existing indexes unchanged)
+- [x] Crossing 75 %/100 % of a $ target fires exactly one `cardUsd` alert each per statement; Q-pocket alerts on the same card unaffected
+- [x] Alert body reads like `$150.00 of $200.00 this statement`
 
 **Verification:**
-- [ ] `flutter test test/features/alert_service_test.dart test/domain/alert_engine_test.dart`
+- [x] `flutter test test/features/alert_service_test.dart` (scope index test lives here too)
+
+**Notes:** $ alert titles read `Amex $ at 80% of target`; the alerts list shows `Amex $ reached 75%`.
 
 **Dependencies:** 4, 6 (uses `cardStatementSpent(currency:)`)
 **Files:** `lib/domain/models/alert_event.dart`, `lib/features/alerts/alert_service.dart`, `lib/features/alerts/alerts_screen.dart` (if scope-specific UI), `test/features/alert_service_test.dart`
