@@ -73,6 +73,14 @@ void main() {
     expect(card.usdRate, 7850000);
   }));
 
+  testWidgets('keeps at least one currency selected', (tester) => run(tester, () async {
+    await openNewCardForm(tester);
+    expect(currencyButton(tester).selected, {Currency.gtq});
+    await tester.tap(find.text('Q'));
+    await settle(tester);
+    expect(currencyButton(tester).selected, {Currency.gtq});
+  }));
+
   testWidgets('rejects invalid rates', (tester) => run(tester, () async {
     await openNewCardForm(tester);
     await tester.enterText(find.byKey(const Key('name')), 'Visa');
