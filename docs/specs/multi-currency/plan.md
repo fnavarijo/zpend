@@ -52,8 +52,8 @@ core/currency.dart (Currency, toBase, parseRate, formatRate) + Money.format(curr
 - [x] Task 5: Card form: currencies, $ target, rate, R5 blocking
 
 ### Checkpoint B: Configurable cards
-- [ ] Tests green; a card can be set to `Q + $` with rate and targets on the emulator
-- [ ] Review with human
+- [x] Tests green; a card can be set to `Q + $` with rate and targets on the emulator
+- [x] Review with human
 
 ### Phase 3: Pocket-aware tracking, then entry
 - [ ] Task 6: Per-pocket statement math, card list meters, dashboard rows

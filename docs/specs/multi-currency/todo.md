@@ -115,8 +115,8 @@ Every task also clears the standing bar: `flutter analyze` clean, `flutter test`
 ---
 
 ### Checkpoint B: Configurable cards
-- [ ] Tests green; dual card configurable on emulator
-- [ ] Review with human before Phase 3
+- [x] Tests green; dual card configurable on emulator
+- [x] Review with human before Phase 3
 
 ---
 
