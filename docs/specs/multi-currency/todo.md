@@ -95,19 +95,21 @@ Every task also clears the standing bar: `flutter analyze` clean, `flutter test`
 
 ## Task 5: Card form: currencies, $ target, rate, R5 blocking
 
-**Description:** In `showCardForm`, add a `SegmentedButton` (`Q` / `$` / `Q + $`), show Q target when Q is on and $ target + "Bank rate (Q per $)" when $ is on, validate rate with `parseRate`, and disable turning off a currency that `hasExpenses` (hint: "Has $ expenses — archive the card instead").
+**Description:** In `showCardForm`, add a multi-select `SegmentedButton` (`Q`, `$`; both selected = dual), show Q target when Q is on and $ target + "Bank rate (Q per $)" when $ is on, validate rate with `parseRate`, and disable turning off a currency that `hasExpenses` (hint: "Has $ expenses — archive the card instead").
 
 **Acceptance criteria:**
-- [ ] Creating a `Q + $` card with targets and rate `7.85` persists `usdRate=7850000`
-- [ ] Invalid rates (empty, 0, `abc`, `7.12345`) show a validation error
-- [ ] With a USD expense on the card, the `Q`-only option is disabled (and vice versa for GTQ)
+- [x] Creating a `Q + $` card with targets and rate `7.85` persists `usdRate=7850000`
+- [x] Invalid rates (empty, 0, `abc`, `7.12345`) show a validation error
+- [x] With a USD expense on the card, the `Q`-only option is disabled (and vice versa for GTQ)
 
 **Verification:**
-- [ ] Widget test in `test/features/card_form_test.dart` (new)
+- [x] Widget test in `test/features/card_form_test.dart` (new)
 - [ ] Manual: create a dual card on emulator
 
+**Notes:** Pulled the `AmountField` currency prefix forward from Task 8 (the Q target field would otherwise show `$`). R5 is enforced by disabling the locked segment, which stays selected.
+
 **Dependencies:** 4
-**Files:** `lib/features/cards/cards_screen.dart`, `test/features/card_form_test.dart` (new)
+**Files:** `lib/features/cards/cards_screen.dart`, `lib/features/shared/amount_field.dart`, `test/features/card_form_test.dart` (new)
 **Scope:** S
 
 ---
