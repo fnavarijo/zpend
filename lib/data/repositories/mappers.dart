@@ -15,8 +15,17 @@ extension IncomeEntryRowX on IncomeEntryRow {
 }
 
 extension CreditCardRowX on CreditCardRow {
-  CreditCard toDomain() =>
-      CreditCard(id: id, name: name, cutoffDay: cutoffDay, targetAmount: targetAmount, archived: archived);
+  CreditCard toDomain() => CreditCard(
+        id: id,
+        name: name,
+        cutoffDay: cutoffDay,
+        targetAmount: targetAmount,
+        archived: archived,
+        hasGtq: hasGtq,
+        hasUsd: hasUsd,
+        usdTargetAmount: usdTargetAmount,
+        usdRate: usdRate,
+      );
 }
 
 extension TransactionRowX on TransactionRow {

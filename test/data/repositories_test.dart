@@ -53,6 +53,48 @@ void main() {
     expect(card.cutoffDay, 20);
   });
 
+  test('cards store currencies, \$ target and rate', () async {
+    final repo = CardRepository(db);
+    final gtqOnly = await repo.create(name: 'BI', cutoffDay: 10, targetAmount: 100000);
+    final dual = await repo.create(
+        name: 'Visa', cutoffDay: 15, targetAmount: 300000, hasUsd: true, usdTargetAmount: 20000, usdRate: 7850000);
+    final usdOnly = await repo.create(
+        name: 'Amex', cutoffDay: 1, targetAmount: 0, hasGtq: false, hasUsd: true, usdTargetAmount: 50000, usdRate: 7800000);
+
+    final byId = {for (final c in await repo.getAll()) c.id: c};
+    expect(byId[gtqOnly]!.currencies, [Currency.gtq]);
+    expect(byId[gtqOnly]!.usdRate, isNull);
+    expect(byId[dual]!.currencies, [Currency.gtq, Currency.usd]);
+    expect(byId[dual]!.usdTargetAmount, 20000);
+    expect(byId[dual]!.usdRate, 7850000);
+    expect(byId[usdOnly]!.currencies, [Currency.usd]);
+
+    await repo.update(byId[dual]!.copyWith(usdRate: 7900000, usdTargetAmount: 25000));
+    final updated = (await repo.getAll()).firstWhere((c) => c.id == dual);
+    expect(updated.usdRate, 7900000);
+    expect(updated.usdTargetAmount, 25000);
+    expect(updated.currencies, [Currency.gtq, Currency.usd]);
+  });
+
+  test('hasExpenses checks card and currency', () async {
+    final cat = await CategoryRepository(db).create('Food');
+    final card = await CardRepository(db)
+        .create(name: 'Visa', cutoffDay: 15, targetAmount: 0, hasUsd: true, usdTargetAmount: 0, usdRate: 7850000);
+    final other = await CardRepository(db).create(name: 'BI', cutoffDay: 15, targetAmount: 0);
+    final repo = TransactionRepository(db);
+    expect(await repo.hasExpenses(card, Currency.usd), isFalse);
+
+    await repo.add(date: DateTime(2026, 9, 1), amount: 100, categoryId: cat, cardId: card);
+    await repo.add(
+        date: DateTime(2026, 9, 1), amount: 100, categoryId: cat, cardId: other, currency: Currency.usd, rate: 7850000);
+    expect(await repo.hasExpenses(card, Currency.gtq), isTrue);
+    expect(await repo.hasExpenses(card, Currency.usd), isFalse);
+
+    await repo.add(
+        date: DateTime(2026, 9, 2), amount: 100, categoryId: cat, cardId: card, currency: Currency.usd, rate: 7850000);
+    expect(await repo.hasExpenses(card, Currency.usd), isTrue);
+  });
+
   test('transactions crud ordered by date desc', () async {
     final cat = await CategoryRepository(db).create('Food');
     final repo = TransactionRepository(db);

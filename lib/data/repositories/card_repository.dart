@@ -18,9 +18,25 @@ class CardRepository {
   Future<List<CreditCard>> getAll() =>
       _db.select(_db.creditCards).get().then((rows) => rows.map((r) => r.toDomain()).toList());
 
-  Future<int> create({required String name, required int cutoffDay, required int targetAmount}) =>
+  Future<int> create({
+    required String name,
+    required int cutoffDay,
+    required int targetAmount,
+    bool hasGtq = true,
+    bool hasUsd = false,
+    int usdTargetAmount = 0,
+    int? usdRate,
+  }) =>
       _db.into(_db.creditCards).insert(
-            CreditCardsCompanion.insert(name: name, cutoffDay: cutoffDay, targetAmount: targetAmount),
+            CreditCardsCompanion.insert(
+              name: name,
+              cutoffDay: cutoffDay,
+              targetAmount: targetAmount,
+              hasGtq: Value(hasGtq),
+              hasUsd: Value(hasUsd),
+              usdTargetAmount: Value(usdTargetAmount),
+              usdRate: Value(usdRate),
+            ),
           );
 
   Future<void> update(CreditCard card) => (_db.update(_db.creditCards)..where((c) => c.id.equals(card.id))).write(
@@ -29,6 +45,10 @@ class CardRepository {
           cutoffDay: Value(card.cutoffDay),
           targetAmount: Value(card.targetAmount),
           archived: Value(card.archived),
+          hasGtq: Value(card.hasGtq),
+          hasUsd: Value(card.hasUsd),
+          usdTargetAmount: Value(card.usdTargetAmount),
+          usdRate: Value(card.usdRate),
         ),
       );
 }

@@ -50,5 +50,13 @@ class TransactionRepository {
         ),
       );
 
+  /// Whether any expense was paid from the [currency] pocket of [cardId].
+  Future<bool> hasExpenses(int cardId, Currency currency) async {
+    final q = _db.select(_db.transactions)
+      ..where((t) => t.cardId.equals(cardId) & t.currency.equals(currency.code))
+      ..limit(1);
+    return (await q.get()).isNotEmpty;
+  }
+
   Future<void> delete(int id) => (_db.delete(_db.transactions)..where((t) => t.id.equals(id))).go();
 }
