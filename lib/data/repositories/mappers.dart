@@ -1,3 +1,4 @@
+import '../../core/currency.dart';
 import '../../domain/models/models.dart';
 import '../database.dart';
 
@@ -19,8 +20,16 @@ extension CreditCardRowX on CreditCardRow {
 }
 
 extension TransactionRowX on TransactionRow {
-  Transaction toDomain() =>
-      Transaction(id: id, date: date, amount: amount, categoryId: categoryId, cardId: cardId, note: note);
+  Transaction toDomain() => Transaction(
+        id: id,
+        date: date,
+        amount: amount,
+        categoryId: categoryId,
+        cardId: cardId,
+        note: note,
+        currency: Currency.fromCode(currency),
+        rate: rate,
+      );
 }
 
 extension AlertEventRowX on AlertEventRow {

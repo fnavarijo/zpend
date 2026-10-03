@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import '../../core/currency.dart';
 import '../../domain/models/models.dart';
 import '../database.dart';
 import 'mappers.dart';
@@ -22,6 +23,8 @@ class TransactionRepository {
     required int categoryId,
     int? cardId,
     String? note,
+    Currency currency = Currency.gtq,
+    int rate = rateScale,
   }) =>
       _db.into(_db.transactions).insert(TransactionsCompanion.insert(
             date: date,
@@ -29,14 +32,18 @@ class TransactionRepository {
             categoryId: categoryId,
             cardId: Value(cardId),
             note: Value(note),
-            baseAmount: Value(amount), // GTQ only until currencies reach the domain
+            currency: Value(currency.code),
+            rate: Value(rate),
+            baseAmount: Value(toBase(amount, rate)),
           ));
 
   Future<void> update(Transaction t) => (_db.update(_db.transactions)..where((r) => r.id.equals(t.id))).write(
         TransactionsCompanion(
           date: Value(t.date),
           amount: Value(t.amount),
-          baseAmount: Value(t.amount),
+          currency: Value(t.currency.code),
+          rate: Value(t.rate),
+          baseAmount: Value(t.baseAmount),
           categoryId: Value(t.categoryId),
           cardId: Value(t.cardId),
           note: Value(t.note),

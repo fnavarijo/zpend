@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zpend/core/currency.dart';
 import 'package:zpend/core/month.dart';
 import 'package:zpend/domain/budget_math.dart';
 import 'package:zpend/domain/models/models.dart';
@@ -42,5 +43,26 @@ void main() {
     final result = spendByCategory(txs, sep);
     expect(result.map((e) => e.categoryId).toList(), [1, 2]);
     expect(result.first.amount, 12000);
+  });
+
+  group('with USD expenses', () {
+    // $10.00 at 7.85 → Q 78.50 counts toward budget totals.
+    final mixed = [
+      ...txs,
+      Transaction(
+          id: 5, date: DateTime(2026, 9, 22), amount: 1000, categoryId: 2, cardId: 1,
+          currency: Currency.usd, rate: 7850000),
+    ];
+
+    test('baseAmount converts at the saved rate', () {
+      expect(mixed.last.baseAmount, 7850);
+      expect(txs.first.baseAmount, txs.first.amount);
+    });
+    test('monthSpent sums baseAmount', () => expect(monthSpent(mixed, sep), 15000 + 7850));
+    test('categorySpent sums baseAmount', () => expect(categorySpent(mixed, categoryId: 2, month: sep), 3000 + 7850));
+    test('spendByCategory sums baseAmount', () {
+      final result = spendByCategory(mixed, sep);
+      expect(result.map((e) => (e.categoryId, e.amount)).toList(), [(1, 12000), (2, 10850)]);
+    });
   });
 }

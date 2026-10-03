@@ -6,7 +6,7 @@ int monthIncome(Iterable<IncomeEntry> income, YearMonth month) =>
     income.where((e) => month.contains(e.date)).fold(0, (sum, e) => sum + e.amount);
 
 int monthSpent(Iterable<Transaction> transactions, YearMonth month) =>
-    transactions.where((t) => month.contains(t.date)).fold(0, (sum, t) => sum + t.amount);
+    transactions.where((t) => month.contains(t.date)).fold(0, (sum, t) => sum + t.baseAmount);
 
 int totalAssigned(Iterable<Assignment> assignments, YearMonth month) =>
     assignments.where((a) => a.month == month.key).fold(0, (sum, a) => sum + a.amount);
@@ -21,7 +21,7 @@ int toBeAssigned({
 int categorySpent(Iterable<Transaction> transactions, {required int categoryId, required YearMonth month}) =>
     transactions
         .where((t) => t.categoryId == categoryId && month.contains(t.date))
-        .fold(0, (sum, t) => sum + t.amount);
+        .fold(0, (sum, t) => sum + t.baseAmount);
 
 int categoryAssigned(Iterable<Assignment> assignments, {required int categoryId, required YearMonth month}) =>
     assignments
@@ -46,11 +46,11 @@ class CategorySpend {
   final int amount;
 }
 
-/// Spend per category within [month], sorted descending by amount.
+/// Spend per category within [month] in Q cents, sorted descending by amount.
 List<CategorySpend> spendByCategory(Iterable<Transaction> transactions, YearMonth month) {
   final totals = <int, int>{};
   for (final t in transactions.where((t) => month.contains(t.date))) {
-    totals.update(t.categoryId, (v) => v + t.amount, ifAbsent: () => t.amount);
+    totals.update(t.categoryId, (v) => v + t.baseAmount, ifAbsent: () => t.baseAmount);
   }
   final list = totals.entries.map((e) => CategorySpend(categoryId: e.key, amount: e.value)).toList();
   list.sort((a, b) => b.amount.compareTo(a.amount));

@@ -1,4 +1,5 @@
 import 'package:drift/native.dart';
+import 'package:zpend/core/currency.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zpend/data/database.dart';
 import 'package:zpend/data/repositories/alert_repository.dart';
@@ -62,6 +63,28 @@ void main() {
     expect((await repo.watchAll().first).first.amount, 300);
     await repo.delete(id);
     expect((await repo.getAll()).length, 1);
+  });
+
+  test('transactions store currency, rate and baseAmount', () async {
+    final cat = await CategoryRepository(db).create('Food');
+    final repo = TransactionRepository(db);
+    final usd = await repo.add(
+        date: DateTime(2026, 9, 1), amount: 10000, categoryId: cat, currency: Currency.usd, rate: 7850000);
+    final gtq = await repo.add(date: DateTime(2026, 9, 2), amount: 4000, categoryId: cat);
+
+    final byId = {for (final t in await repo.getAll()) t.id: t};
+    expect(byId[usd]!.currency, Currency.usd);
+    expect(byId[usd]!.rate, 7850000);
+    expect(byId[usd]!.baseAmount, 78500);
+    expect(byId[gtq]!.currency, Currency.gtq);
+    expect(byId[gtq]!.rate, rateScale);
+
+    // The stored column matches the domain value, also after an update.
+    await repo.update(Transaction(
+        id: usd, date: DateTime(2026, 9, 1), amount: 20000, categoryId: cat, currency: Currency.usd, rate: 7850000));
+    final rows = {for (final r in await db.select(db.transactions).get()) r.id: r};
+    expect(rows[usd]!.baseAmount, 157000);
+    expect(rows[gtq]!.baseAmount, 4000);
   });
 
   test('alerts dedupe on unique key and count unseen', () async {
