@@ -40,7 +40,7 @@ core/currency.dart (Currency, toBase, parseRate, formatRate) + Money.format(curr
 
 ### Phase 1: Foundation
 - [x] Task 1: Currency core helpers and currency-aware `Money.format`
-- [ ] Task 2: Schema v2 with migration and migration test
+- [x] Task 2: Schema v2 with migration and migration test
 
 ### Checkpoint A: Foundation
 - [ ] `flutter analyze` clean, `flutter test` green

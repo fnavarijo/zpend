@@ -30,16 +30,18 @@ Every task also clears the standing bar: `flutter analyze` clean, `flutter test`
 **Description:** Before editing tables, dump the v1 schema with drift's `make-migrations` workflow. Then add the new columns from SPEC §Migration, bump `schemaVersion` to 2, add a `MigrationStrategy` that adds columns and runs `UPDATE transactions SET base_amount = amount`, and add a migration test. Domain models are not touched in this task.
 
 **Acceptance criteria:**
-- [ ] v1 schema snapshot committed under `drift_schemas/` (or equivalent) before any table edit
-- [ ] Migration test: a v1 DB with a card, transactions, assignment, income and alert migrates to v2 with all rows intact, cards `has_gtq=1, has_usd=0, usd_target_amount=0, usd_rate=NULL`, transactions `currency='GTQ', rate=1000000, base_amount=amount`
-- [ ] Fresh install (`onCreate`) produces the same v2 schema
+- [x] v1 schema snapshot committed under `drift_schemas/` (or equivalent) before any table edit
+- [x] Migration test: a v1 DB with a card, transactions, assignment, income and alert migrates to v2 with all rows intact, cards `has_gtq=1, has_usd=0, usd_target_amount=0, usd_rate=NULL`, transactions `currency='GTQ', rate=1000000, base_amount=amount`
+- [x] Fresh install (`onCreate`) produces the same v2 schema
 
 **Verification:**
-- [ ] `flutter test test/data/`
+- [x] `flutter test test/data/`
 - [ ] Manual: install v1 build on emulator, add data, install this build, data still shows
 
 **Dependencies:** None (can run alongside Task 1)
-**Files:** `lib/data/database.dart`, `lib/data/database.g.dart` (generated), `drift_schemas/*` (generated), `build.yaml` (if needed), `test/data/migration_test.dart` (new)
+**Files:** `lib/data/database.dart`, `lib/data/database.g.dart` + `lib/data/database.steps.dart` (generated), `drift_schemas/*` (generated), `build.yaml`, `test/drift/zpend/migration_test.dart` (generated, filled with data)
+
+**Notes:** Until Task 3, `TransactionRepository` writes `baseAmount = amount` so new rows stay consistent. Migration test verified to fail when the backfill is removed.
 **Scope:** M
 
 ---
