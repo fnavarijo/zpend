@@ -103,8 +103,8 @@ Every task also clears the standing bar: `flutter analyze` clean, `flutter test`
 - [x] With a USD expense on the card, the `Q`-only option is disabled (and vice versa for GTQ)
 
 **Verification:**
-- [x] Widget test in `test/features/card_form_test.dart` (new)
-- [ ] Manual: create a dual card on emulator
+- [x] Widget test in `test/features/cards_test.dart` (new)
+- [x] Manual: create a dual card (done on a physical Android phone)
 
 **Notes:** Pulled the `AmountField` currency prefix forward from Task 8 (the Q target field would otherwise show `$`). R5 is enforced by disabling the locked segment, which stays selected.
 
