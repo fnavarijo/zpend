@@ -165,16 +165,18 @@ Every task also clears the standing bar: `flutter analyze` clean, `flutter test`
 **Description:** Replace the "Paid with" dropdown with a `Wrap` of `ChoiceChip`s: `Cash`, then per non-archived card one chip per pocket (single-currency card → name only; dual → `Visa Q`, `Visa $`). Amount field prefix follows the pocket. For a $ pocket, show `≈ Q 785.00 at 7.85` when the amount parses. Save passes currency and rate (card's `usdRate` for new; R3 on edit).
 
 **Acceptance criteria:**
-- [ ] Selecting `Visa $`, entering `100` with rate 7.85 saves `amount=10000, currency=USD, rate=7850000, baseAmount=78500` (SPEC SC3)
-- [ ] Editing an old USD expense's amount keeps its saved rate; switching it to a GTQ pocket sets rate 1_000_000
-- [ ] 3 dual cards + cash render without overflow
+- [x] Selecting `Visa $`, entering `100` with rate 7.85 saves `amount=10000, currency=USD, rate=7850000, baseAmount=78500` (SPEC SC3)
+- [x] Editing an old USD expense's amount keeps its saved rate; switching it to a GTQ pocket sets rate 1_000_000
+- [x] 3 dual cards + cash render without overflow
 
 **Verification:**
-- [ ] Widget tests in `test/features/app_test.dart` or `test/features/transaction_form_test.dart` (new)
+- [x] Widget tests in `test/features/app_test.dart` or `test/features/transaction_form_test.dart` (new)
 - [ ] Manual: log a $ expense on emulator, check budget and card meter
 
+**Notes:** The overflow test caught the sheet overflowing by 56px with 7 chips; the form now scrolls. `AmountField` currency prefix was already done in Task 5.
+
 **Dependencies:** 3, 5, 6, 7
-**Files:** `lib/features/transactions/transaction_form.dart`, `lib/features/shared/amount_field.dart`, `test/features/transaction_form_test.dart` (new)
+**Files:** `lib/features/transactions/transaction_form.dart`, `test/features/transaction_form_test.dart` (new)
 **Scope:** M
 
 ---
