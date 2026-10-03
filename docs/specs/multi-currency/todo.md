@@ -36,7 +36,7 @@ Every task also clears the standing bar: `flutter analyze` clean, `flutter test`
 
 **Verification:**
 - [x] `flutter test test/data/`
-- [ ] Manual: install v1 build on emulator, add data, install this build, data still shows
+- [x] Manual: install v1 build on emulator, add data, install this build, data still shows (done on a physical Android phone)
 
 **Dependencies:** None (can run alongside Task 1)
 **Files:** `lib/data/database.dart`, `lib/data/database.g.dart` + `lib/data/database.steps.dart` (generated), `drift_schemas/*` (generated), `build.yaml`, `test/drift/zpend/migration_test.dart` (generated, filled with data)
@@ -47,8 +47,8 @@ Every task also clears the standing bar: `flutter analyze` clean, `flutter test`
 ---
 
 ### Checkpoint A: Foundation
-- [ ] `flutter analyze` clean, `flutter test` green
-- [ ] App runs on emulator with pre-existing data; only visible change is the `Q` symbol
+- [x] `flutter analyze` clean, `flutter test` green
+- [x] App runs on emulator with pre-existing data; only visible change is the `Q` symbol
 
 ---
 

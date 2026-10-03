@@ -43,8 +43,8 @@ core/currency.dart (Currency, toBase, parseRate, formatRate) + Money.format(curr
 - [x] Task 2: Schema v2 with migration and migration test
 
 ### Checkpoint A: Foundation
-- [ ] `flutter analyze` clean, `flutter test` green
-- [ ] Existing app runs on emulator with old data; nothing looks different except `Q` symbol
+- [x] `flutter analyze` clean, `flutter test` green
+- [x] Existing app runs on emulator with old data; nothing looks different except `Q` symbol
 
 ### Phase 2: Data model slices
 - [ ] Task 3: Transactions carry currency, rate, baseAmount; budget math uses baseAmount
