@@ -186,12 +186,14 @@ Every task also clears the standing bar: `flutter analyze` clean, `flutter test`
 **Description:** Expense rows show `Q 120.00` for GTQ and `$100.00 · ≈ Q 785.00` for USD. Sweep remaining `Money.format` call sites so card-scoped values use the pocket currency and budget-scoped values use GTQ. `≈` only on individual $ rows.
 
 **Acceptance criteria:**
-- [ ] USD row trailing text matches `$100.00 · ≈ Q 785.00`
-- [ ] No aggregate total shows `≈`
-- [ ] Grep shows no `Money.format` on a card-pocket value without a currency argument
+- [x] USD row trailing text matches `$100.00 · ≈ Q 785.00`
+- [x] No aggregate total shows `≈`
+- [x] Grep shows no `Money.format` on a card-pocket value without a currency argument
 
 **Verification:**
-- [ ] `flutter test test/features/`
+- [x] `flutter test test/features/`
+
+**Notes:** Sweep result: budget-scoped call sites (budget screen, dashboard totals, category/month alerts) correctly use the GTQ default; card-scoped ones (meters, previous-statement totals, card alerts) pass the pocket currency. Only the expense row needed a change.
 
 **Dependencies:** 8
 **Files:** `lib/features/transactions/transactions_screen.dart`, plus any call sites found in the sweep

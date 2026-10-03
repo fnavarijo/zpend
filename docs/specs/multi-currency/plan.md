@@ -59,7 +59,7 @@ core/currency.dart (Currency, toBase, parseRate, formatRate) + Money.format(curr
 - [x] Task 6: Per-pocket statement math, card list meters, dashboard rows
 - [x] Task 7: `cardUsd` alerts
 - [ ] Task 8: Expense form pocket chips, `$` prefix, `≈ Q` helper, USD save
-- [ ] Task 9: Expense list rows and currency formatting sweep
+- [x] Task 9: Expense list rows and currency formatting sweep
 
 ### Checkpoint C: Complete
 - [ ] Task 10: Success-criteria walkthrough (SPEC §Success Criteria 1–10) on Android emulator
