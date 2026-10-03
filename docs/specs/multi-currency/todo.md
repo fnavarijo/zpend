@@ -109,7 +109,7 @@ Every task also clears the standing bar: `flutter analyze` clean, `flutter test`
 **Notes:** Pulled the `AmountField` currency prefix forward from Task 8 (the Q target field would otherwise show `$`). R5 is enforced by disabling the locked segment, which stays selected.
 
 **Dependencies:** 4
-**Files:** `lib/features/cards/cards_screen.dart`, `lib/features/shared/amount_field.dart`, `test/features/card_form_test.dart` (new)
+**Files:** `lib/features/cards/cards_screen.dart`, `lib/features/shared/amount_field.dart`, `test/features/cards_test.dart` (new, was `card_form_test.dart`)
 **Scope:** S
 
 ---
@@ -125,12 +125,14 @@ Every task also clears the standing bar: `flutter analyze` clean, `flutter test`
 **Description:** `cardStatementSpent` gains `required Currency currency` and sums `amount` for that pocket only. Card list shows one meter per pocket (current statement) and one total per pocket (previous). Dashboard card section shows one row per pocket. Meters and totals format with the pocket's currency.
 
 **Acceptance criteria:**
-- [ ] Domain test: a USD expense counts only in the USD pocket, by its `amount`
-- [ ] Dual card renders two meters labeled `Q` and `$` with their own targets
-- [ ] GTQ-only cards look exactly as before
+- [x] Domain test: a USD expense counts only in the USD pocket, by its `amount`
+- [x] Dual card renders two meters labeled `Q` and `$` with their own targets
+- [x] GTQ-only cards look exactly as before
 
 **Verification:**
-- [ ] `flutter test test/domain/budget_math_test.dart test/features/app_test.dart`
+- [x] `flutter test test/domain/budget_math_test.dart test/features/cards_test.dart`
+
+**Notes:** Added `CreditCard.targetFor(currency)`. `test/features/card_form_test.dart` renamed to `cards_test.dart` (now covers form and list). Alert service passes `Currency.gtq` until Task 7.
 
 **Dependencies:** 4
 **Files:** `lib/domain/budget_math.dart`, `lib/features/cards/cards_screen.dart`, `lib/features/dashboard/dashboard_screen.dart`, `lib/features/shared/meter.dart` (currency param), `test/domain/budget_math_test.dart`

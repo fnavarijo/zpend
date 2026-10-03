@@ -56,7 +56,7 @@ core/currency.dart (Currency, toBase, parseRate, formatRate) + Money.format(curr
 - [x] Review with human
 
 ### Phase 3: Pocket-aware tracking, then entry
-- [ ] Task 6: Per-pocket statement math, card list meters, dashboard rows
+- [x] Task 6: Per-pocket statement math, card list meters, dashboard rows
 - [ ] Task 7: `cardUsd` alerts
 - [ ] Task 8: Expense form pocket chips, `$` prefix, `≈ Q` helper, USD save
 - [ ] Task 9: Expense list rows and currency formatting sweep
