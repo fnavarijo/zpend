@@ -171,7 +171,7 @@ Every task also clears the standing bar: `flutter analyze` clean, `flutter test`
 
 **Verification:**
 - [x] Widget tests in `test/features/app_test.dart` or `test/features/transaction_form_test.dart` (new)
-- [ ] Manual: log a $ expense on emulator, check budget and card meter
+- [x] Manual: log a $ expense on a physical Android phone, check budget and card meter
 
 **Notes:** The overflow test caught the sheet overflowing by 56px with 7 chips; the form now scrolls. `AmountField` currency prefix was already done in Task 5.
 
@@ -203,14 +203,23 @@ Every task also clears the standing bar: `flutter analyze` clean, `flutter test`
 
 ## Task 10: Success-criteria walkthrough
 
-**Description:** Run SPEC §Success Criteria 1–10 end-to-end on the Android `pixel` emulator, starting from an install that has v1 data.
+**Description:** Run SPEC §Success Criteria 1–10 end-to-end on a physical Android phone, starting from an install that has v1 data.
 
 **Acceptance criteria:**
-- [ ] Each of SC1–SC10 checked off with a note of how it was verified
-- [ ] Any gap filed as a follow-up task here
+- [x] Each of SC1–SC10 checked off with a note of how it was verified
+  - SC1: migration data-integrity test + on-device upgrade (Checkpoint A)
+  - SC2: `cards_test.dart` + on-device card setup (Q + $, target 200, rate 7.85)
+  - SC3, SC4: `transaction_form_test.dart` + on-device $100 entry, ≈ Q 785.00 preview, keyboard open
+  - SC5: `budget_math_test.dart`, `alert_service_test.dart` + category spent +Q 785 on device
+  - SC6: `cards_test.dart` + on-device meters ($100 of $200 · 50 %, Q meter unchanged)
+  - SC7: `alert_service_test.dart` + single `Visa $` alert on device
+  - SC8: `transaction_form_test.dart` + on-device rate change to 8.00
+  - SC9: `cards_test.dart` + greyed-out $ on device
+  - SC10: `flutter analyze` clean, `flutter test` 85 passing
+- [x] Any gap filed as a follow-up task here (none found)
 
 **Verification:**
-- [ ] `flutter analyze`, `flutter test`, manual walkthrough
+- [x] `flutter analyze`, `flutter test`, manual walkthrough
 
 **Dependencies:** 1–9
 **Scope:** XS
@@ -218,5 +227,5 @@ Every task also clears the standing bar: `flutter analyze` clean, `flutter test`
 ---
 
 ### Checkpoint C: Complete
-- [ ] All SPEC success criteria met
-- [ ] Ready for review
+- [x] All SPEC success criteria met
+- [x] Ready for review

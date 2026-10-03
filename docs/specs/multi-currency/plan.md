@@ -58,12 +58,12 @@ core/currency.dart (Currency, toBase, parseRate, formatRate) + Money.format(curr
 ### Phase 3: Pocket-aware tracking, then entry
 - [x] Task 6: Per-pocket statement math, card list meters, dashboard rows
 - [x] Task 7: `cardUsd` alerts
-- [ ] Task 8: Expense form pocket chips, `$` prefix, `≈ Q` helper, USD save
+- [x] Task 8: Expense form pocket chips, `$` prefix, `≈ Q` helper, USD save
 - [x] Task 9: Expense list rows and currency formatting sweep
 
 ### Checkpoint C: Complete
-- [ ] Task 10: Success-criteria walkthrough (SPEC §Success Criteria 1–10) on Android emulator
-- [ ] Ready for review
+- [x] Task 10: Success-criteria walkthrough (SPEC §Success Criteria 1–10) on Android emulator
+- [x] Ready for review
 
 ## Parallelization
 
