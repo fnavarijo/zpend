@@ -48,7 +48,7 @@ core/currency.dart (Currency, toBase, parseRate, formatRate) + Money.format(curr
 
 ### Phase 2: Data model slices
 - [x] Task 3: Transactions carry currency, rate, baseAmount; budget math uses baseAmount
-- [ ] Task 4: Cards carry pockets, rate, $ target (model + repo)
+- [x] Task 4: Cards carry pockets, rate, $ target (model + repo)
 - [ ] Task 5: Card form: currencies, $ target, rate, R5 blocking
 
 ### Checkpoint B: Configurable cards

@@ -78,12 +78,14 @@ Every task also clears the standing bar: `flutter analyze` clean, `flutter test`
 **Description:** Add `hasGtq`, `hasUsd`, `usdTargetAmount`, `usdRate` to `CreditCard` (with asserts: at least one currency; `usdRate > 0` when `hasUsd`) and a `pockets` getter. Update mapper and `CardRepository.create/update`. Add `TransactionRepository.hasExpenses(cardId, currency)` for R5.
 
 **Acceptance criteria:**
-- [ ] Repo round-trip of all new card fields
-- [ ] `pockets` returns GTQ only / USD only / both in that order
-- [ ] `hasExpenses(cardId, Currency.usd)` true only when a USD transaction exists for that card
+- [x] Repo round-trip of all new card fields
+- [x] `currencies` (the pockets) returns GTQ only / USD only / both in that order
+- [x] `hasExpenses(cardId, Currency.usd)` true only when a USD transaction exists for that card
 
 **Verification:**
-- [ ] `flutter test test/data/repositories_test.dart`
+- [x] `flutter test test/data/repositories_test.dart`
+
+**Notes:** Pockets are exposed as `CreditCard.currencies` (a card's pocket is `(card, currency)`). Added `CreditCard.copyWith`.
 
 **Dependencies:** 2, 3
 **Files:** `lib/domain/models/credit_card.dart`, `lib/data/repositories/mappers.dart`, `lib/data/repositories/card_repository.dart`, `lib/data/repositories/transaction_repository.dart`, `test/data/repositories_test.dart`
