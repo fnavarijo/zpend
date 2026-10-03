@@ -28,12 +28,12 @@ core/currency.dart (Currency, toBase, parseRate, formatRate) + Money.format(curr
 
 ## Architecture Decisions
 
-- **Pocket is derived, not stored.** `CreditCard.pockets` returns `[(id, gtq)?, (id, usd)?]` from `hasGtq`/`hasUsd`. No join table, no extra queries.
+- **Pocket is derived, not stored.** `CreditCard.currencies` returns the enabled currencies (GTQ first); a pocket is `(card, currency)`. No join table, no extra queries.
 - **Rates are `int` micro-units (×1,000,000).** Keeps the domain integer-only like money. Decimal strings exist only in `parseRate`/`formatRate` at the UI edge.
-- **`baseAmount` is computed in one place.** `toBase(amount, rate)` in `core/currency.dart`; the transaction repository calls it on insert/update so no screen can write an inconsistent row.
+- **`baseAmount` is computed in one place.** `Transaction.baseAmount` is a getter over `toBase(amount, rate)`; the repository persists it to `base_amount`, so no screen can write an inconsistent row.
 - **`AlertScope.cardUsd` appended to the enum** instead of encoding currency into `periodKey`. Stored ints stay valid; dedupe logic in `evaluateThresholds` needs no change.
 - **Migration via drift's `make-migrations` workflow** (`drift_dev`, already a dev dependency): dump the v1 schema *before* touching tables, then generate step-by-step migration helpers and a schema test. Fallback if the tooling fights us: a hand-written v1 fixture via raw SQL in `NativeDatabase.memory(setup:)`.
-- **`Money.format(cents, [Currency currency = Currency.gtq])`** with fixed symbols. The default keeps every existing call site compiling during the transition; Task 9 sweeps call sites that need `$`.
+- **`Money.format(cents, [Currency currency = Currency.gtq])`** with fixed symbols. The default keeps every existing call site compiling during the transition; card-scoped call sites pass the pocket currency as their tasks land (Tasks 6, 7), and Task 9 audits the rest. The `AmountField` prefix moved from Task 8 to Task 5.
 - **Order prevents mixed-currency totals.** USD expenses can only be created in Task 8, *after* card meters (Task 6) and card alerts (Task 7) are pocket-aware. No intermediate build ever sums $ and Q together.
 
 ## Task List
