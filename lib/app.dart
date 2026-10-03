@@ -57,7 +57,11 @@ class _HomeShellState extends ConsumerState<HomeShell> {
       ),
       body: IndexedStack(index: _index, children: _screens),
       floatingActionButton: _index == 3
-          ? null
+          ? FloatingActionButton(
+              tooltip: 'Add card',
+              onPressed: () => showCardForm(context, ref),
+              child: const Icon(Icons.add_card),
+            )
           : FloatingActionButton(
               tooltip: 'Add expense',
               onPressed: () => showTransactionForm(context),
