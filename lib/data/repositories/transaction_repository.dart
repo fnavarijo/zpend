@@ -29,12 +29,14 @@ class TransactionRepository {
             categoryId: categoryId,
             cardId: Value(cardId),
             note: Value(note),
+            baseAmount: Value(amount), // GTQ only until currencies reach the domain
           ));
 
   Future<void> update(Transaction t) => (_db.update(_db.transactions)..where((r) => r.id.equals(t.id))).write(
         TransactionsCompanion(
           date: Value(t.date),
           amount: Value(t.amount),
+          baseAmount: Value(t.amount),
           categoryId: Value(t.categoryId),
           cardId: Value(t.cardId),
           note: Value(t.note),

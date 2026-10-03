@@ -927,6 +927,55 @@ class $CreditCardsTable extends CreditCards
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _hasGtqMeta = const VerificationMeta('hasGtq');
+  @override
+  late final GeneratedColumn<bool> hasGtq = GeneratedColumn<bool>(
+    'has_gtq',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("has_gtq" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _hasUsdMeta = const VerificationMeta('hasUsd');
+  @override
+  late final GeneratedColumn<bool> hasUsd = GeneratedColumn<bool>(
+    'has_usd',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("has_usd" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _usdTargetAmountMeta = const VerificationMeta(
+    'usdTargetAmount',
+  );
+  @override
+  late final GeneratedColumn<int> usdTargetAmount = GeneratedColumn<int>(
+    'usd_target_amount',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _usdRateMeta = const VerificationMeta(
+    'usdRate',
+  );
+  @override
+  late final GeneratedColumn<int> usdRate = GeneratedColumn<int>(
+    'usd_rate',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -934,6 +983,10 @@ class $CreditCardsTable extends CreditCards
     cutoffDay,
     targetAmount,
     archived,
+    hasGtq,
+    hasUsd,
+    usdTargetAmount,
+    usdRate,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -983,6 +1036,33 @@ class $CreditCardsTable extends CreditCards
         archived.isAcceptableOrUnknown(data['archived']!, _archivedMeta),
       );
     }
+    if (data.containsKey('has_gtq')) {
+      context.handle(
+        _hasGtqMeta,
+        hasGtq.isAcceptableOrUnknown(data['has_gtq']!, _hasGtqMeta),
+      );
+    }
+    if (data.containsKey('has_usd')) {
+      context.handle(
+        _hasUsdMeta,
+        hasUsd.isAcceptableOrUnknown(data['has_usd']!, _hasUsdMeta),
+      );
+    }
+    if (data.containsKey('usd_target_amount')) {
+      context.handle(
+        _usdTargetAmountMeta,
+        usdTargetAmount.isAcceptableOrUnknown(
+          data['usd_target_amount']!,
+          _usdTargetAmountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('usd_rate')) {
+      context.handle(
+        _usdRateMeta,
+        usdRate.isAcceptableOrUnknown(data['usd_rate']!, _usdRateMeta),
+      );
+    }
     return context;
   }
 
@@ -1012,6 +1092,22 @@ class $CreditCardsTable extends CreditCards
         DriftSqlType.bool,
         data['${effectivePrefix}archived'],
       )!,
+      hasGtq: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}has_gtq'],
+      )!,
+      hasUsd: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}has_usd'],
+      )!,
+      usdTargetAmount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}usd_target_amount'],
+      )!,
+      usdRate: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}usd_rate'],
+      ),
     );
   }
 
@@ -1027,12 +1123,22 @@ class CreditCardRow extends DataClass implements Insertable<CreditCardRow> {
   final int cutoffDay;
   final int targetAmount;
   final bool archived;
+  final bool hasGtq;
+  final bool hasUsd;
+  final int usdTargetAmount;
+
+  /// Q per $ × 1,000,000; null when the card has no $ pocket.
+  final int? usdRate;
   const CreditCardRow({
     required this.id,
     required this.name,
     required this.cutoffDay,
     required this.targetAmount,
     required this.archived,
+    required this.hasGtq,
+    required this.hasUsd,
+    required this.usdTargetAmount,
+    this.usdRate,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1042,6 +1148,12 @@ class CreditCardRow extends DataClass implements Insertable<CreditCardRow> {
     map['cutoff_day'] = Variable<int>(cutoffDay);
     map['target_amount'] = Variable<int>(targetAmount);
     map['archived'] = Variable<bool>(archived);
+    map['has_gtq'] = Variable<bool>(hasGtq);
+    map['has_usd'] = Variable<bool>(hasUsd);
+    map['usd_target_amount'] = Variable<int>(usdTargetAmount);
+    if (!nullToAbsent || usdRate != null) {
+      map['usd_rate'] = Variable<int>(usdRate);
+    }
     return map;
   }
 
@@ -1052,6 +1164,12 @@ class CreditCardRow extends DataClass implements Insertable<CreditCardRow> {
       cutoffDay: Value(cutoffDay),
       targetAmount: Value(targetAmount),
       archived: Value(archived),
+      hasGtq: Value(hasGtq),
+      hasUsd: Value(hasUsd),
+      usdTargetAmount: Value(usdTargetAmount),
+      usdRate: usdRate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(usdRate),
     );
   }
 
@@ -1066,6 +1184,10 @@ class CreditCardRow extends DataClass implements Insertable<CreditCardRow> {
       cutoffDay: serializer.fromJson<int>(json['cutoffDay']),
       targetAmount: serializer.fromJson<int>(json['targetAmount']),
       archived: serializer.fromJson<bool>(json['archived']),
+      hasGtq: serializer.fromJson<bool>(json['hasGtq']),
+      hasUsd: serializer.fromJson<bool>(json['hasUsd']),
+      usdTargetAmount: serializer.fromJson<int>(json['usdTargetAmount']),
+      usdRate: serializer.fromJson<int?>(json['usdRate']),
     );
   }
   @override
@@ -1077,6 +1199,10 @@ class CreditCardRow extends DataClass implements Insertable<CreditCardRow> {
       'cutoffDay': serializer.toJson<int>(cutoffDay),
       'targetAmount': serializer.toJson<int>(targetAmount),
       'archived': serializer.toJson<bool>(archived),
+      'hasGtq': serializer.toJson<bool>(hasGtq),
+      'hasUsd': serializer.toJson<bool>(hasUsd),
+      'usdTargetAmount': serializer.toJson<int>(usdTargetAmount),
+      'usdRate': serializer.toJson<int?>(usdRate),
     };
   }
 
@@ -1086,12 +1212,20 @@ class CreditCardRow extends DataClass implements Insertable<CreditCardRow> {
     int? cutoffDay,
     int? targetAmount,
     bool? archived,
+    bool? hasGtq,
+    bool? hasUsd,
+    int? usdTargetAmount,
+    Value<int?> usdRate = const Value.absent(),
   }) => CreditCardRow(
     id: id ?? this.id,
     name: name ?? this.name,
     cutoffDay: cutoffDay ?? this.cutoffDay,
     targetAmount: targetAmount ?? this.targetAmount,
     archived: archived ?? this.archived,
+    hasGtq: hasGtq ?? this.hasGtq,
+    hasUsd: hasUsd ?? this.hasUsd,
+    usdTargetAmount: usdTargetAmount ?? this.usdTargetAmount,
+    usdRate: usdRate.present ? usdRate.value : this.usdRate,
   );
   CreditCardRow copyWithCompanion(CreditCardsCompanion data) {
     return CreditCardRow(
@@ -1102,6 +1236,12 @@ class CreditCardRow extends DataClass implements Insertable<CreditCardRow> {
           ? data.targetAmount.value
           : this.targetAmount,
       archived: data.archived.present ? data.archived.value : this.archived,
+      hasGtq: data.hasGtq.present ? data.hasGtq.value : this.hasGtq,
+      hasUsd: data.hasUsd.present ? data.hasUsd.value : this.hasUsd,
+      usdTargetAmount: data.usdTargetAmount.present
+          ? data.usdTargetAmount.value
+          : this.usdTargetAmount,
+      usdRate: data.usdRate.present ? data.usdRate.value : this.usdRate,
     );
   }
 
@@ -1112,13 +1252,27 @@ class CreditCardRow extends DataClass implements Insertable<CreditCardRow> {
           ..write('name: $name, ')
           ..write('cutoffDay: $cutoffDay, ')
           ..write('targetAmount: $targetAmount, ')
-          ..write('archived: $archived')
+          ..write('archived: $archived, ')
+          ..write('hasGtq: $hasGtq, ')
+          ..write('hasUsd: $hasUsd, ')
+          ..write('usdTargetAmount: $usdTargetAmount, ')
+          ..write('usdRate: $usdRate')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, name, cutoffDay, targetAmount, archived);
+  int get hashCode => Object.hash(
+    id,
+    name,
+    cutoffDay,
+    targetAmount,
+    archived,
+    hasGtq,
+    hasUsd,
+    usdTargetAmount,
+    usdRate,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1127,7 +1281,11 @@ class CreditCardRow extends DataClass implements Insertable<CreditCardRow> {
           other.name == this.name &&
           other.cutoffDay == this.cutoffDay &&
           other.targetAmount == this.targetAmount &&
-          other.archived == this.archived);
+          other.archived == this.archived &&
+          other.hasGtq == this.hasGtq &&
+          other.hasUsd == this.hasUsd &&
+          other.usdTargetAmount == this.usdTargetAmount &&
+          other.usdRate == this.usdRate);
 }
 
 class CreditCardsCompanion extends UpdateCompanion<CreditCardRow> {
@@ -1136,12 +1294,20 @@ class CreditCardsCompanion extends UpdateCompanion<CreditCardRow> {
   final Value<int> cutoffDay;
   final Value<int> targetAmount;
   final Value<bool> archived;
+  final Value<bool> hasGtq;
+  final Value<bool> hasUsd;
+  final Value<int> usdTargetAmount;
+  final Value<int?> usdRate;
   const CreditCardsCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.cutoffDay = const Value.absent(),
     this.targetAmount = const Value.absent(),
     this.archived = const Value.absent(),
+    this.hasGtq = const Value.absent(),
+    this.hasUsd = const Value.absent(),
+    this.usdTargetAmount = const Value.absent(),
+    this.usdRate = const Value.absent(),
   });
   CreditCardsCompanion.insert({
     this.id = const Value.absent(),
@@ -1149,6 +1315,10 @@ class CreditCardsCompanion extends UpdateCompanion<CreditCardRow> {
     required int cutoffDay,
     required int targetAmount,
     this.archived = const Value.absent(),
+    this.hasGtq = const Value.absent(),
+    this.hasUsd = const Value.absent(),
+    this.usdTargetAmount = const Value.absent(),
+    this.usdRate = const Value.absent(),
   }) : name = Value(name),
        cutoffDay = Value(cutoffDay),
        targetAmount = Value(targetAmount);
@@ -1158,6 +1328,10 @@ class CreditCardsCompanion extends UpdateCompanion<CreditCardRow> {
     Expression<int>? cutoffDay,
     Expression<int>? targetAmount,
     Expression<bool>? archived,
+    Expression<bool>? hasGtq,
+    Expression<bool>? hasUsd,
+    Expression<int>? usdTargetAmount,
+    Expression<int>? usdRate,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1165,6 +1339,10 @@ class CreditCardsCompanion extends UpdateCompanion<CreditCardRow> {
       if (cutoffDay != null) 'cutoff_day': cutoffDay,
       if (targetAmount != null) 'target_amount': targetAmount,
       if (archived != null) 'archived': archived,
+      if (hasGtq != null) 'has_gtq': hasGtq,
+      if (hasUsd != null) 'has_usd': hasUsd,
+      if (usdTargetAmount != null) 'usd_target_amount': usdTargetAmount,
+      if (usdRate != null) 'usd_rate': usdRate,
     });
   }
 
@@ -1174,6 +1352,10 @@ class CreditCardsCompanion extends UpdateCompanion<CreditCardRow> {
     Value<int>? cutoffDay,
     Value<int>? targetAmount,
     Value<bool>? archived,
+    Value<bool>? hasGtq,
+    Value<bool>? hasUsd,
+    Value<int>? usdTargetAmount,
+    Value<int?>? usdRate,
   }) {
     return CreditCardsCompanion(
       id: id ?? this.id,
@@ -1181,6 +1363,10 @@ class CreditCardsCompanion extends UpdateCompanion<CreditCardRow> {
       cutoffDay: cutoffDay ?? this.cutoffDay,
       targetAmount: targetAmount ?? this.targetAmount,
       archived: archived ?? this.archived,
+      hasGtq: hasGtq ?? this.hasGtq,
+      hasUsd: hasUsd ?? this.hasUsd,
+      usdTargetAmount: usdTargetAmount ?? this.usdTargetAmount,
+      usdRate: usdRate ?? this.usdRate,
     );
   }
 
@@ -1202,6 +1388,18 @@ class CreditCardsCompanion extends UpdateCompanion<CreditCardRow> {
     if (archived.present) {
       map['archived'] = Variable<bool>(archived.value);
     }
+    if (hasGtq.present) {
+      map['has_gtq'] = Variable<bool>(hasGtq.value);
+    }
+    if (hasUsd.present) {
+      map['has_usd'] = Variable<bool>(hasUsd.value);
+    }
+    if (usdTargetAmount.present) {
+      map['usd_target_amount'] = Variable<int>(usdTargetAmount.value);
+    }
+    if (usdRate.present) {
+      map['usd_rate'] = Variable<int>(usdRate.value);
+    }
     return map;
   }
 
@@ -1212,7 +1410,11 @@ class CreditCardsCompanion extends UpdateCompanion<CreditCardRow> {
           ..write('name: $name, ')
           ..write('cutoffDay: $cutoffDay, ')
           ..write('targetAmount: $targetAmount, ')
-          ..write('archived: $archived')
+          ..write('archived: $archived, ')
+          ..write('hasGtq: $hasGtq, ')
+          ..write('hasUsd: $hasUsd, ')
+          ..write('usdTargetAmount: $usdTargetAmount, ')
+          ..write('usdRate: $usdRate')
           ..write(')'))
         .toString();
   }
@@ -1290,6 +1492,40 @@ class $TransactionsTable extends Transactions
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _currencyMeta = const VerificationMeta(
+    'currency',
+  );
+  @override
+  late final GeneratedColumn<String> currency = GeneratedColumn<String>(
+    'currency',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('GTQ'),
+  );
+  static const VerificationMeta _rateMeta = const VerificationMeta('rate');
+  @override
+  late final GeneratedColumn<int> rate = GeneratedColumn<int>(
+    'rate',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1000000),
+  );
+  static const VerificationMeta _baseAmountMeta = const VerificationMeta(
+    'baseAmount',
+  );
+  @override
+  late final GeneratedColumn<int> baseAmount = GeneratedColumn<int>(
+    'base_amount',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1298,6 +1534,9 @@ class $TransactionsTable extends Transactions
     categoryId,
     cardId,
     note,
+    currency,
+    rate,
+    baseAmount,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1350,6 +1589,24 @@ class $TransactionsTable extends Transactions
         note.isAcceptableOrUnknown(data['note']!, _noteMeta),
       );
     }
+    if (data.containsKey('currency')) {
+      context.handle(
+        _currencyMeta,
+        currency.isAcceptableOrUnknown(data['currency']!, _currencyMeta),
+      );
+    }
+    if (data.containsKey('rate')) {
+      context.handle(
+        _rateMeta,
+        rate.isAcceptableOrUnknown(data['rate']!, _rateMeta),
+      );
+    }
+    if (data.containsKey('base_amount')) {
+      context.handle(
+        _baseAmountMeta,
+        baseAmount.isAcceptableOrUnknown(data['base_amount']!, _baseAmountMeta),
+      );
+    }
     return context;
   }
 
@@ -1383,6 +1640,18 @@ class $TransactionsTable extends Transactions
         DriftSqlType.string,
         data['${effectivePrefix}note'],
       ),
+      currency: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}currency'],
+      )!,
+      rate: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}rate'],
+      )!,
+      baseAmount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}base_amount'],
+      )!,
     );
   }
 
@@ -1399,6 +1668,13 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
   final int categoryId;
   final int? cardId;
   final String? note;
+  final String currency;
+
+  /// Q per unit × 1,000,000 at the time of entry.
+  final int rate;
+
+  /// Amount in Q cents.
+  final int baseAmount;
   const TransactionRow({
     required this.id,
     required this.date,
@@ -1406,6 +1682,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     required this.categoryId,
     this.cardId,
     this.note,
+    required this.currency,
+    required this.rate,
+    required this.baseAmount,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1420,6 +1699,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
     }
+    map['currency'] = Variable<String>(currency);
+    map['rate'] = Variable<int>(rate);
+    map['base_amount'] = Variable<int>(baseAmount);
     return map;
   }
 
@@ -1433,6 +1715,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
           ? const Value.absent()
           : Value(cardId),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      currency: Value(currency),
+      rate: Value(rate),
+      baseAmount: Value(baseAmount),
     );
   }
 
@@ -1448,6 +1733,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       categoryId: serializer.fromJson<int>(json['categoryId']),
       cardId: serializer.fromJson<int?>(json['cardId']),
       note: serializer.fromJson<String?>(json['note']),
+      currency: serializer.fromJson<String>(json['currency']),
+      rate: serializer.fromJson<int>(json['rate']),
+      baseAmount: serializer.fromJson<int>(json['baseAmount']),
     );
   }
   @override
@@ -1460,6 +1748,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       'categoryId': serializer.toJson<int>(categoryId),
       'cardId': serializer.toJson<int?>(cardId),
       'note': serializer.toJson<String?>(note),
+      'currency': serializer.toJson<String>(currency),
+      'rate': serializer.toJson<int>(rate),
+      'baseAmount': serializer.toJson<int>(baseAmount),
     };
   }
 
@@ -1470,6 +1761,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     int? categoryId,
     Value<int?> cardId = const Value.absent(),
     Value<String?> note = const Value.absent(),
+    String? currency,
+    int? rate,
+    int? baseAmount,
   }) => TransactionRow(
     id: id ?? this.id,
     date: date ?? this.date,
@@ -1477,6 +1771,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     categoryId: categoryId ?? this.categoryId,
     cardId: cardId.present ? cardId.value : this.cardId,
     note: note.present ? note.value : this.note,
+    currency: currency ?? this.currency,
+    rate: rate ?? this.rate,
+    baseAmount: baseAmount ?? this.baseAmount,
   );
   TransactionRow copyWithCompanion(TransactionsCompanion data) {
     return TransactionRow(
@@ -1488,6 +1785,11 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
           : this.categoryId,
       cardId: data.cardId.present ? data.cardId.value : this.cardId,
       note: data.note.present ? data.note.value : this.note,
+      currency: data.currency.present ? data.currency.value : this.currency,
+      rate: data.rate.present ? data.rate.value : this.rate,
+      baseAmount: data.baseAmount.present
+          ? data.baseAmount.value
+          : this.baseAmount,
     );
   }
 
@@ -1499,13 +1801,26 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
           ..write('amount: $amount, ')
           ..write('categoryId: $categoryId, ')
           ..write('cardId: $cardId, ')
-          ..write('note: $note')
+          ..write('note: $note, ')
+          ..write('currency: $currency, ')
+          ..write('rate: $rate, ')
+          ..write('baseAmount: $baseAmount')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, date, amount, categoryId, cardId, note);
+  int get hashCode => Object.hash(
+    id,
+    date,
+    amount,
+    categoryId,
+    cardId,
+    note,
+    currency,
+    rate,
+    baseAmount,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1515,7 +1830,10 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
           other.amount == this.amount &&
           other.categoryId == this.categoryId &&
           other.cardId == this.cardId &&
-          other.note == this.note);
+          other.note == this.note &&
+          other.currency == this.currency &&
+          other.rate == this.rate &&
+          other.baseAmount == this.baseAmount);
 }
 
 class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
@@ -1525,6 +1843,9 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
   final Value<int> categoryId;
   final Value<int?> cardId;
   final Value<String?> note;
+  final Value<String> currency;
+  final Value<int> rate;
+  final Value<int> baseAmount;
   const TransactionsCompanion({
     this.id = const Value.absent(),
     this.date = const Value.absent(),
@@ -1532,6 +1853,9 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
     this.categoryId = const Value.absent(),
     this.cardId = const Value.absent(),
     this.note = const Value.absent(),
+    this.currency = const Value.absent(),
+    this.rate = const Value.absent(),
+    this.baseAmount = const Value.absent(),
   });
   TransactionsCompanion.insert({
     this.id = const Value.absent(),
@@ -1540,6 +1864,9 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
     required int categoryId,
     this.cardId = const Value.absent(),
     this.note = const Value.absent(),
+    this.currency = const Value.absent(),
+    this.rate = const Value.absent(),
+    this.baseAmount = const Value.absent(),
   }) : date = Value(date),
        amount = Value(amount),
        categoryId = Value(categoryId);
@@ -1550,6 +1877,9 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
     Expression<int>? categoryId,
     Expression<int>? cardId,
     Expression<String>? note,
+    Expression<String>? currency,
+    Expression<int>? rate,
+    Expression<int>? baseAmount,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1558,6 +1888,9 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
       if (categoryId != null) 'category_id': categoryId,
       if (cardId != null) 'card_id': cardId,
       if (note != null) 'note': note,
+      if (currency != null) 'currency': currency,
+      if (rate != null) 'rate': rate,
+      if (baseAmount != null) 'base_amount': baseAmount,
     });
   }
 
@@ -1568,6 +1901,9 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
     Value<int>? categoryId,
     Value<int?>? cardId,
     Value<String?>? note,
+    Value<String>? currency,
+    Value<int>? rate,
+    Value<int>? baseAmount,
   }) {
     return TransactionsCompanion(
       id: id ?? this.id,
@@ -1576,6 +1912,9 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
       categoryId: categoryId ?? this.categoryId,
       cardId: cardId ?? this.cardId,
       note: note ?? this.note,
+      currency: currency ?? this.currency,
+      rate: rate ?? this.rate,
+      baseAmount: baseAmount ?? this.baseAmount,
     );
   }
 
@@ -1600,6 +1939,15 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
     if (note.present) {
       map['note'] = Variable<String>(note.value);
     }
+    if (currency.present) {
+      map['currency'] = Variable<String>(currency.value);
+    }
+    if (rate.present) {
+      map['rate'] = Variable<int>(rate.value);
+    }
+    if (baseAmount.present) {
+      map['base_amount'] = Variable<int>(baseAmount.value);
+    }
     return map;
   }
 
@@ -1611,7 +1959,10 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
           ..write('amount: $amount, ')
           ..write('categoryId: $categoryId, ')
           ..write('cardId: $cardId, ')
-          ..write('note: $note')
+          ..write('note: $note, ')
+          ..write('currency: $currency, ')
+          ..write('rate: $rate, ')
+          ..write('baseAmount: $baseAmount')
           ..write(')'))
         .toString();
   }
@@ -2914,6 +3265,10 @@ typedef $$CreditCardsTableCreateCompanionBuilder =
       required int cutoffDay,
       required int targetAmount,
       Value<bool> archived,
+      Value<bool> hasGtq,
+      Value<bool> hasUsd,
+      Value<int> usdTargetAmount,
+      Value<int?> usdRate,
     });
 typedef $$CreditCardsTableUpdateCompanionBuilder =
     CreditCardsCompanion Function({
@@ -2922,6 +3277,10 @@ typedef $$CreditCardsTableUpdateCompanionBuilder =
       Value<int> cutoffDay,
       Value<int> targetAmount,
       Value<bool> archived,
+      Value<bool> hasGtq,
+      Value<bool> hasUsd,
+      Value<int> usdTargetAmount,
+      Value<int?> usdRate,
     });
 
 final class $$CreditCardsTableReferences
@@ -2978,6 +3337,26 @@ class $$CreditCardsTableFilterComposer
 
   ColumnFilters<bool> get archived => $composableBuilder(
     column: $table.archived,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get hasGtq => $composableBuilder(
+    column: $table.hasGtq,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get hasUsd => $composableBuilder(
+    column: $table.hasUsd,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get usdTargetAmount => $composableBuilder(
+    column: $table.usdTargetAmount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get usdRate => $composableBuilder(
+    column: $table.usdRate,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3040,6 +3419,26 @@ class $$CreditCardsTableOrderingComposer
     column: $table.archived,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get hasGtq => $composableBuilder(
+    column: $table.hasGtq,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get hasUsd => $composableBuilder(
+    column: $table.hasUsd,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get usdTargetAmount => $composableBuilder(
+    column: $table.usdTargetAmount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get usdRate => $composableBuilder(
+    column: $table.usdRate,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$CreditCardsTableAnnotationComposer
@@ -3067,6 +3466,20 @@ class $$CreditCardsTableAnnotationComposer
 
   GeneratedColumn<bool> get archived =>
       $composableBuilder(column: $table.archived, builder: (column) => column);
+
+  GeneratedColumn<bool> get hasGtq =>
+      $composableBuilder(column: $table.hasGtq, builder: (column) => column);
+
+  GeneratedColumn<bool> get hasUsd =>
+      $composableBuilder(column: $table.hasUsd, builder: (column) => column);
+
+  GeneratedColumn<int> get usdTargetAmount => $composableBuilder(
+    column: $table.usdTargetAmount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get usdRate =>
+      $composableBuilder(column: $table.usdRate, builder: (column) => column);
 
   Expression<T> transactionsRefs<T extends Object>(
     Expression<T> Function($$TransactionsTableAnnotationComposer a) f,
@@ -3127,12 +3540,20 @@ class $$CreditCardsTableTableManager
                 Value<int> cutoffDay = const Value.absent(),
                 Value<int> targetAmount = const Value.absent(),
                 Value<bool> archived = const Value.absent(),
+                Value<bool> hasGtq = const Value.absent(),
+                Value<bool> hasUsd = const Value.absent(),
+                Value<int> usdTargetAmount = const Value.absent(),
+                Value<int?> usdRate = const Value.absent(),
               }) => CreditCardsCompanion(
                 id: id,
                 name: name,
                 cutoffDay: cutoffDay,
                 targetAmount: targetAmount,
                 archived: archived,
+                hasGtq: hasGtq,
+                hasUsd: hasUsd,
+                usdTargetAmount: usdTargetAmount,
+                usdRate: usdRate,
               ),
           createCompanionCallback:
               ({
@@ -3141,12 +3562,20 @@ class $$CreditCardsTableTableManager
                 required int cutoffDay,
                 required int targetAmount,
                 Value<bool> archived = const Value.absent(),
+                Value<bool> hasGtq = const Value.absent(),
+                Value<bool> hasUsd = const Value.absent(),
+                Value<int> usdTargetAmount = const Value.absent(),
+                Value<int?> usdRate = const Value.absent(),
               }) => CreditCardsCompanion.insert(
                 id: id,
                 name: name,
                 cutoffDay: cutoffDay,
                 targetAmount: targetAmount,
                 archived: archived,
+                hasGtq: hasGtq,
+                hasUsd: hasUsd,
+                usdTargetAmount: usdTargetAmount,
+                usdRate: usdRate,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -3212,6 +3641,9 @@ typedef $$TransactionsTableCreateCompanionBuilder =
       required int categoryId,
       Value<int?> cardId,
       Value<String?> note,
+      Value<String> currency,
+      Value<int> rate,
+      Value<int> baseAmount,
     });
 typedef $$TransactionsTableUpdateCompanionBuilder =
     TransactionsCompanion Function({
@@ -3221,6 +3653,9 @@ typedef $$TransactionsTableUpdateCompanionBuilder =
       Value<int> categoryId,
       Value<int?> cardId,
       Value<String?> note,
+      Value<String> currency,
+      Value<int> rate,
+      Value<int> baseAmount,
     });
 
 final class $$TransactionsTableReferences
@@ -3288,6 +3723,21 @@ class $$TransactionsTableFilterComposer
 
   ColumnFilters<String> get note => $composableBuilder(
     column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get currency => $composableBuilder(
+    column: $table.currency,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get rate => $composableBuilder(
+    column: $table.rate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get baseAmount => $composableBuilder(
+    column: $table.baseAmount,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3367,6 +3817,21 @@ class $$TransactionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get currency => $composableBuilder(
+    column: $table.currency,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get rate => $composableBuilder(
+    column: $table.rate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get baseAmount => $composableBuilder(
+    column: $table.baseAmount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$CategoriesTableOrderingComposer get categoryId {
     final $$CategoriesTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -3434,6 +3899,17 @@ class $$TransactionsTableAnnotationComposer
 
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get currency =>
+      $composableBuilder(column: $table.currency, builder: (column) => column);
+
+  GeneratedColumn<int> get rate =>
+      $composableBuilder(column: $table.rate, builder: (column) => column);
+
+  GeneratedColumn<int> get baseAmount => $composableBuilder(
+    column: $table.baseAmount,
+    builder: (column) => column,
+  );
 
   $$CategoriesTableAnnotationComposer get categoryId {
     final $$CategoriesTableAnnotationComposer composer = $composerBuilder(
@@ -3516,6 +3992,9 @@ class $$TransactionsTableTableManager
                 Value<int> categoryId = const Value.absent(),
                 Value<int?> cardId = const Value.absent(),
                 Value<String?> note = const Value.absent(),
+                Value<String> currency = const Value.absent(),
+                Value<int> rate = const Value.absent(),
+                Value<int> baseAmount = const Value.absent(),
               }) => TransactionsCompanion(
                 id: id,
                 date: date,
@@ -3523,6 +4002,9 @@ class $$TransactionsTableTableManager
                 categoryId: categoryId,
                 cardId: cardId,
                 note: note,
+                currency: currency,
+                rate: rate,
+                baseAmount: baseAmount,
               ),
           createCompanionCallback:
               ({
@@ -3532,6 +4014,9 @@ class $$TransactionsTableTableManager
                 required int categoryId,
                 Value<int?> cardId = const Value.absent(),
                 Value<String?> note = const Value.absent(),
+                Value<String> currency = const Value.absent(),
+                Value<int> rate = const Value.absent(),
+                Value<int> baseAmount = const Value.absent(),
               }) => TransactionsCompanion.insert(
                 id: id,
                 date: date,
@@ -3539,6 +4024,9 @@ class $$TransactionsTableTableManager
                 categoryId: categoryId,
                 cardId: cardId,
                 note: note,
+                currency: currency,
+                rate: rate,
+                baseAmount: baseAmount,
               ),
           withReferenceMapper: (p0) => p0
               .map(
