@@ -18,7 +18,7 @@ The user is responsible for entering the correct purchase date on every transact
 | # | Assumption |
 |---|---|
 | A1 | Single user, single device, no login, no sync. All data is local SQLite. |
-| A2 | Single currency. Amounts are stored as integer minor units (cents). Display uses device locale. |
+| A2 | ~~Single currency.~~ **Superseded by [Multi-currency via card pockets](specs/multi-currency/SPEC.md):** budget currency is GTQ; cards may also hold a USD pocket, and USD expenses are converted at a per-card rate. Amounts are still stored as integer minor units (cents). |
 | A3 | Card cutoff day is an integer 1–28 (so it exists in every month). Statement period = (cutoff day + 1 of month M) .. (cutoff day of month M+1), inclusive. |
 | A4 | A transaction with no card is a cash/debit expense. It counts toward category and monthly totals but not toward any card. |
 | A5 | Income is entered manually per event (e.g. two salary deposits). Month income = sum of income entries dated inside that calendar month. |

@@ -1,0 +1,206 @@
+# Tasks: Multi-currency via card pockets
+
+Spec: [`SPEC.md`](SPEC.md) · Plan: [`plan.md`](plan.md)
+
+Every task also clears the standing bar: `flutter analyze` clean, `flutter test` green, no hand edits to `*.g.dart`, codegen re-run when tables change (`dart run build_runner build --delete-conflicting-outputs`).
+
+---
+
+## Task 1: Currency core helpers and currency-aware `Money.format`
+
+**Description:** Add `lib/core/currency.dart` with `enum Currency { gtq, usd }` (code `'GTQ'`/`'USD'`, symbol `Q`/`$`, `fromCode`), `toBase(amount, rate)`, `parseRate(String) → int?` and `formatRate(int) → String`. Change `Money.format` to take an optional `Currency` (default GTQ) and render with the fixed symbol.
+
+**Acceptance criteria:**
+- [x] `toBase(10000, 7850000) == 78500`; half-up rounding; `toBase(x, 1000000) == x`
+- [x] `parseRate('7.85') == 7850000`, `parseRate('7.8512') == 7851200`; `null` for empty, `0`, negative, non-numeric, >4 decimals
+- [x] `Money.format(123456) == 'Q 1,234.56'`, `Money.format(10000, Currency.usd) == '\$100.00'` (matches the SPEC's display examples: `Q` followed by a space, `$` attached)
+
+**Verification:**
+- [x] `flutter test test/core/currency_test.dart`
+- [x] Full `flutter test` green (existing callers still compile)
+
+**Dependencies:** None
+**Files:** `lib/core/currency.dart` (new), `lib/core/money.dart`, `test/core/currency_test.dart` (new)
+**Scope:** S
+
+---
+
+## Task 2: Schema v2 with migration and migration test
+
+**Description:** Before editing tables, dump the v1 schema with drift's `make-migrations` workflow. Then add the new columns from SPEC §Migration, bump `schemaVersion` to 2, add a `MigrationStrategy` that adds columns and runs `UPDATE transactions SET base_amount = amount`, and add a migration test. Domain models are not touched in this task.
+
+**Acceptance criteria:**
+- [ ] v1 schema snapshot committed under `drift_schemas/` (or equivalent) before any table edit
+- [ ] Migration test: a v1 DB with a card, transactions, assignment, income and alert migrates to v2 with all rows intact, cards `has_gtq=1, has_usd=0, usd_target_amount=0, usd_rate=NULL`, transactions `currency='GTQ', rate=1000000, base_amount=amount`
+- [ ] Fresh install (`onCreate`) produces the same v2 schema
+
+**Verification:**
+- [ ] `flutter test test/data/`
+- [ ] Manual: install v1 build on emulator, add data, install this build, data still shows
+
+**Dependencies:** None (can run alongside Task 1)
+**Files:** `lib/data/database.dart`, `lib/data/database.g.dart` (generated), `drift_schemas/*` (generated), `build.yaml` (if needed), `test/data/migration_test.dart` (new)
+**Scope:** M
+
+---
+
+### Checkpoint A: Foundation
+- [ ] `flutter analyze` clean, `flutter test` green
+- [ ] App runs on emulator with pre-existing data; only visible change is the `Q` symbol
+
+---
+
+## Task 3: Transactions carry currency, rate, baseAmount; budget math uses baseAmount
+
+**Description:** Add `currency`, `rate`, `baseAmount` to the `Transaction` model and mapper. `TransactionRepository.add/update` take `currency` and `rate` (defaults GTQ / 1_000_000) and compute `baseAmount` with `toBase`. Switch `monthSpent`, `categorySpent`, `spendByCategory` to `baseAmount`. Audit every `.amount` read on `Transaction` across `lib/`.
+
+**Acceptance criteria:**
+- [ ] Repo round-trip preserves all three fields; `baseAmount` is always `toBase(amount, rate)` (never passed in by callers)
+- [ ] Budget math tests with a mixed GTQ/USD fixture sum `baseAmount`
+- [ ] Grep audit done: no remaining budget/insight/month code reads `Transaction.amount`
+
+**Verification:**
+- [ ] `flutter test test/domain/budget_math_test.dart test/data/repositories_test.dart`
+- [ ] Full `flutter test` green
+
+**Dependencies:** 1, 2
+**Files:** `lib/domain/models/transaction.dart`, `lib/data/repositories/mappers.dart`, `lib/data/repositories/transaction_repository.dart`, `lib/domain/budget_math.dart`, tests
+**Scope:** M
+
+---
+
+## Task 4: Cards carry pockets, rate, $ target (model + repo)
+
+**Description:** Add `hasGtq`, `hasUsd`, `usdTargetAmount`, `usdRate` to `CreditCard` (with asserts: at least one currency; `usdRate > 0` when `hasUsd`) and a `pockets` getter. Update mapper and `CardRepository.create/update`. Add `TransactionRepository.hasExpenses(cardId, currency)` for R5.
+
+**Acceptance criteria:**
+- [ ] Repo round-trip of all new card fields
+- [ ] `pockets` returns GTQ only / USD only / both in that order
+- [ ] `hasExpenses(cardId, Currency.usd)` true only when a USD transaction exists for that card
+
+**Verification:**
+- [ ] `flutter test test/data/repositories_test.dart`
+
+**Dependencies:** 2, 3
+**Files:** `lib/domain/models/credit_card.dart`, `lib/data/repositories/mappers.dart`, `lib/data/repositories/card_repository.dart`, `lib/data/repositories/transaction_repository.dart`, `test/data/repositories_test.dart`
+**Scope:** M
+
+---
+
+## Task 5: Card form: currencies, $ target, rate, R5 blocking
+
+**Description:** In `showCardForm`, add a `SegmentedButton` (`Q` / `$` / `Q + $`), show Q target when Q is on and $ target + "Bank rate (Q per $)" when $ is on, validate rate with `parseRate`, and disable turning off a currency that `hasExpenses` (hint: "Has $ expenses — archive the card instead").
+
+**Acceptance criteria:**
+- [ ] Creating a `Q + $` card with targets and rate `7.85` persists `usdRate=7850000`
+- [ ] Invalid rates (empty, 0, `abc`, `7.12345`) show a validation error
+- [ ] With a USD expense on the card, the `Q`-only option is disabled (and vice versa for GTQ)
+
+**Verification:**
+- [ ] Widget test in `test/features/card_form_test.dart` (new)
+- [ ] Manual: create a dual card on emulator
+
+**Dependencies:** 4
+**Files:** `lib/features/cards/cards_screen.dart`, `test/features/card_form_test.dart` (new)
+**Scope:** S
+
+---
+
+### Checkpoint B: Configurable cards
+- [ ] Tests green; dual card configurable on emulator
+- [ ] Review with human before Phase 3
+
+---
+
+## Task 6: Per-pocket statement math, card list meters, dashboard rows
+
+**Description:** `cardStatementSpent` gains `required Currency currency` and sums `amount` for that pocket only. Card list shows one meter per pocket (current statement) and one total per pocket (previous). Dashboard card section shows one row per pocket. Meters and totals format with the pocket's currency.
+
+**Acceptance criteria:**
+- [ ] Domain test: a USD expense counts only in the USD pocket, by its `amount`
+- [ ] Dual card renders two meters labeled `Q` and `$` with their own targets
+- [ ] GTQ-only cards look exactly as before
+
+**Verification:**
+- [ ] `flutter test test/domain/budget_math_test.dart test/features/app_test.dart`
+
+**Dependencies:** 4
+**Files:** `lib/domain/budget_math.dart`, `lib/features/cards/cards_screen.dart`, `lib/features/dashboard/dashboard_screen.dart`, `lib/features/shared/meter.dart` (currency param), `test/domain/budget_math_test.dart`
+**Scope:** M
+
+---
+
+## Task 7: `cardUsd` alerts
+
+**Description:** Append `cardUsd` to `AlertScope`. In `AlertService.evaluateAfterTransaction`, evaluate the card scope matching the transaction's currency: `card` + `targetAmount` for GTQ, `cardUsd` + `usdTargetAmount` for USD, with consumed from `cardStatementSpent(currency:)`. Alert text uses the pocket currency. Category/month alerts use `baseAmount` (already via Task 3).
+
+**Acceptance criteria:**
+- [ ] `AlertScope.cardUsd.index == 3` (existing indexes unchanged)
+- [ ] Crossing 75 %/100 % of a $ target fires exactly one `cardUsd` alert each per statement; Q-pocket alerts on the same card unaffected
+- [ ] Alert body reads like `$150.00 of $200.00 this statement`
+
+**Verification:**
+- [ ] `flutter test test/features/alert_service_test.dart test/domain/alert_engine_test.dart`
+
+**Dependencies:** 4, 6 (uses `cardStatementSpent(currency:)`)
+**Files:** `lib/domain/models/alert_event.dart`, `lib/features/alerts/alert_service.dart`, `lib/features/alerts/alerts_screen.dart` (if scope-specific UI), `test/features/alert_service_test.dart`
+**Scope:** S
+
+---
+
+## Task 8: Expense form pocket chips, `$` prefix, `≈ Q` helper, USD save
+
+**Description:** Replace the "Paid with" dropdown with a `Wrap` of `ChoiceChip`s: `Cash`, then per non-archived card one chip per pocket (single-currency card → name only; dual → `Visa Q`, `Visa $`). Amount field prefix follows the pocket. For a $ pocket, show `≈ Q 785.00 at 7.85` when the amount parses. Save passes currency and rate (card's `usdRate` for new; R3 on edit).
+
+**Acceptance criteria:**
+- [ ] Selecting `Visa $`, entering `100` with rate 7.85 saves `amount=10000, currency=USD, rate=7850000, baseAmount=78500` (SPEC SC3)
+- [ ] Editing an old USD expense's amount keeps its saved rate; switching it to a GTQ pocket sets rate 1_000_000
+- [ ] 3 dual cards + cash render without overflow
+
+**Verification:**
+- [ ] Widget tests in `test/features/app_test.dart` or `test/features/transaction_form_test.dart` (new)
+- [ ] Manual: log a $ expense on emulator, check budget and card meter
+
+**Dependencies:** 3, 5, 6, 7
+**Files:** `lib/features/transactions/transaction_form.dart`, `lib/features/shared/amount_field.dart`, `test/features/transaction_form_test.dart` (new)
+**Scope:** M
+
+---
+
+## Task 9: Expense list rows and currency formatting sweep
+
+**Description:** Expense rows show `Q 120.00` for GTQ and `$100.00 · ≈ Q 785.00` for USD. Sweep remaining `Money.format` call sites so card-scoped values use the pocket currency and budget-scoped values use GTQ. `≈` only on individual $ rows.
+
+**Acceptance criteria:**
+- [ ] USD row trailing text matches `$100.00 · ≈ Q 785.00`
+- [ ] No aggregate total shows `≈`
+- [ ] Grep shows no `Money.format` on a card-pocket value without a currency argument
+
+**Verification:**
+- [ ] `flutter test test/features/`
+
+**Dependencies:** 8
+**Files:** `lib/features/transactions/transactions_screen.dart`, plus any call sites found in the sweep
+**Scope:** S
+
+---
+
+## Task 10: Success-criteria walkthrough
+
+**Description:** Run SPEC §Success Criteria 1–10 end-to-end on the Android `pixel` emulator, starting from an install that has v1 data.
+
+**Acceptance criteria:**
+- [ ] Each of SC1–SC10 checked off with a note of how it was verified
+- [ ] Any gap filed as a follow-up task here
+
+**Verification:**
+- [ ] `flutter analyze`, `flutter test`, manual walkthrough
+
+**Dependencies:** 1–9
+**Scope:** XS
+
+---
+
+### Checkpoint C: Complete
+- [ ] All SPEC success criteria met
+- [ ] Ready for review
