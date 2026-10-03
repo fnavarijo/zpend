@@ -73,24 +73,27 @@ class AlertService {
       ));
     }
 
-    // Card target for the statement period containing the purchase date.
+    // Target of the card pocket paid from, for the statement period containing
+    // the purchase date, in that pocket's currency.
     final cardId = t.cardId;
     if (cardId != null) {
       final card = cards.where((c) => c.id == cardId).firstOrNull;
-      if (card != null) {
+      if (card != null && card.currencies.contains(t.currency)) {
+        final currency = t.currency;
         final period = statementPeriodFor(cutoffDay: card.cutoffDay, date: t.date);
+        final pocketName = currency == Currency.usd ? '${card.name} ${currency.symbol}' : card.name;
         for (final p in evaluateThresholds(
-          scope: AlertScope.card,
+          scope: currency == Currency.usd ? AlertScope.cardUsd : AlertScope.card,
           scopeId: card.id,
           periodKey: period.key,
-          consumed: cardStatementSpent(txs, cardId: card.id, currency: Currency.gtq, period: period),
-          limit: card.targetAmount,
+          consumed: cardStatementSpent(txs, cardId: card.id, currency: currency, period: period),
+          limit: card.targetFor(currency),
           alreadyFired: already,
         )) {
           raised.add(RaisedAlert(
             pending: p,
-            title: '${card.name} at ${p.percent}% of target',
-            body: '${Money.format(p.consumed)} of ${Money.format(p.limit)} this statement',
+            title: '$pocketName at ${p.percent}% of target',
+            body: '${Money.format(p.consumed, currency)} of ${Money.format(p.limit, currency)} this statement',
           ));
         }
       }

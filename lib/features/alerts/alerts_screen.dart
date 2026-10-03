@@ -35,6 +35,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
                 final subject = switch (a.scope) {
                   AlertScope.category => catNames[a.scopeId] ?? 'Category',
                   AlertScope.card => cardNames[a.scopeId] ?? 'Card',
+                  AlertScope.cardUsd => '${cardNames[a.scopeId] ?? 'Card'} \$',
                   AlertScope.month => 'Monthly income',
                 };
                 final scheme = Theme.of(context).colorScheme;

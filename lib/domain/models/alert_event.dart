@@ -1,4 +1,5 @@
-enum AlertScope { category, card, month }
+/// Persisted by index: append new values, never reorder.
+enum AlertScope { category, card, month, cardUsd }
 
 /// Record that an alert fired, used to avoid firing it twice.
 class AlertEvent {
@@ -14,10 +15,10 @@ class AlertEvent {
   final int id;
   final AlertScope scope;
 
-  /// Category id, card id, or 0 for the month scope.
+  /// Category id, card id (card, cardUsd), or 0 for the month scope.
   final int scopeId;
 
-  /// `YYYY-MM` for category/month; statement start `YYYY-MM-DD` for card.
+  /// `YYYY-MM` for category/month; statement start `YYYY-MM-DD` for card/cardUsd.
   final String periodKey;
 
   /// 75 or 100.
