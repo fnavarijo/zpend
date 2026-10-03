@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../core/currency.dart';
 import '../../core/money.dart';
 import '../../domain/budget_math.dart';
 import '../../domain/models/models.dart';
@@ -86,10 +87,23 @@ class CardsScreen extends ConsumerWidget {
 
 Future<void> showCardForm(BuildContext context, WidgetRef ref, {CreditCard? existing}) async {
   final name = TextEditingController(text: existing?.name ?? '');
-  final target = TextEditingController(text: AmountField.initialText(existing?.targetAmount));
+  final gtqTarget = TextEditingController(text: AmountField.initialText(existing?.targetAmount));
+  final usdTarget = TextEditingController(text: AmountField.initialText(existing?.usdTargetAmount));
+  final usdRate = TextEditingController(text: existing?.usdRate == null ? '' : formatRate(existing!.usdRate!));
   final formKey = GlobalKey<FormState>();
   var cutoff = existing?.cutoffDay ?? 15;
   var archived = existing?.archived ?? false;
+  var currencies = {...?existing?.currencies};
+  if (currencies.isEmpty) currencies = {Currency.gtq};
+
+  // A pocket with expenses cannot be switched off (SPEC R5).
+  final txRepo = ref.read(transactionRepoProvider);
+  final locked = <Currency>{
+    if (existing != null)
+      for (final c in existing.currencies)
+        if (await txRepo.hasExpenses(existing.id, c)) c,
+  };
+  if (!context.mounted) return;
 
   final ok = await showDialog<bool>(
     context: context,
@@ -98,30 +112,70 @@ Future<void> showCardForm(BuildContext context, WidgetRef ref, {CreditCard? exis
         title: Text(existing == null ? 'New card' : 'Edit card'),
         content: Form(
           key: formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextFormField(
-                controller: name,
-                autofocus: existing == null,
-                decoration: const InputDecoration(labelText: 'Name'),
-                validator: (v) => (v ?? '').trim().isEmpty ? 'Enter a name' : null,
-              ),
-              AmountField(controller: target, label: 'Target spend per statement'),
-              DropdownButtonFormField<int>(
-                initialValue: cutoff,
-                decoration: const InputDecoration(labelText: 'Statement closes on day'),
-                items: [for (var d = 1; d <= 28; d++) DropdownMenuItem(value: d, child: Text('$d'))],
-                onChanged: (v) => setState(() => cutoff = v ?? cutoff),
-              ),
-              if (existing != null)
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Archived'),
-                  value: archived,
-                  onChanged: (v) => setState(() => archived = v),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TextFormField(
+                  key: const Key('name'),
+                  controller: name,
+                  autofocus: existing == null,
+                  decoration: const InputDecoration(labelText: 'Name'),
+                  validator: (v) => (v ?? '').trim().isEmpty ? 'Enter a name' : null,
                 ),
-            ],
+                const SizedBox(height: 16),
+                Text('Currencies', style: Theme.of(ctx).textTheme.labelLarge),
+                const SizedBox(height: 8),
+                SegmentedButton<Currency>(
+                  key: const Key('currencies'),
+                  multiSelectionEnabled: true,
+                  segments: [
+                    for (final c in Currency.values)
+                      ButtonSegment(value: c, label: Text(c.symbol), enabled: !locked.contains(c)),
+                  ],
+                  selected: currencies,
+                  onSelectionChanged: (v) => setState(() => currencies = v),
+                ),
+                for (final c in locked)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text('Has ${c.symbol} expenses — archive the card instead',
+                        style: Theme.of(ctx).textTheme.bodySmall),
+                  ),
+                if (currencies.contains(Currency.gtq))
+                  AmountField(
+                      key: const Key('gtqTarget'), controller: gtqTarget, label: 'Q target per statement'),
+                if (currencies.contains(Currency.usd)) ...[
+                  AmountField(
+                    key: const Key('usdTarget'),
+                    controller: usdTarget,
+                    label: r'$ target per statement',
+                    currency: Currency.usd,
+                  ),
+                  TextFormField(
+                    key: const Key('usdRate'),
+                    controller: usdRate,
+                    decoration: const InputDecoration(labelText: r'Bank rate (Q per $)'),
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    validator: (v) => parseRate(v ?? '') == null ? 'Enter a rate like 7.85' : null,
+                  ),
+                ],
+                DropdownButtonFormField<int>(
+                  initialValue: cutoff,
+                  decoration: const InputDecoration(labelText: 'Statement closes on day'),
+                  items: [for (var d = 1; d <= 28; d++) DropdownMenuItem(value: d, child: Text('$d'))],
+                  onChanged: (v) => setState(() => cutoff = v ?? cutoff),
+                ),
+                if (existing != null)
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Archived'),
+                    value: archived,
+                    onChanged: (v) => setState(() => archived = v),
+                  ),
+              ],
+            ),
           ),
         ),
         actions: [
@@ -138,11 +192,32 @@ Future<void> showCardForm(BuildContext context, WidgetRef ref, {CreditCard? exis
   );
   if (ok != true) return;
   final repo = ref.read(cardRepoProvider);
-  final amount = Money.parse(target.text)!;
+  final hasGtq = currencies.contains(Currency.gtq);
+  final hasUsd = currencies.contains(Currency.usd);
+  final targetAmount = hasGtq ? Money.parse(gtqTarget.text)! : 0;
+  final usdTargetAmount = hasUsd ? Money.parse(usdTarget.text)! : 0;
+  final rate = hasUsd ? parseRate(usdRate.text) : null;
   if (existing == null) {
-    await repo.create(name: name.text.trim(), cutoffDay: cutoff, targetAmount: amount);
+    await repo.create(
+      name: name.text.trim(),
+      cutoffDay: cutoff,
+      targetAmount: targetAmount,
+      hasGtq: hasGtq,
+      hasUsd: hasUsd,
+      usdTargetAmount: usdTargetAmount,
+      usdRate: rate,
+    );
   } else {
     await repo.update(CreditCard(
-        id: existing.id, name: name.text.trim(), cutoffDay: cutoff, targetAmount: amount, archived: archived));
+      id: existing.id,
+      name: name.text.trim(),
+      cutoffDay: cutoff,
+      targetAmount: targetAmount,
+      archived: archived,
+      hasGtq: hasGtq,
+      hasUsd: hasUsd,
+      usdTargetAmount: usdTargetAmount,
+      usdRate: rate,
+    ));
   }
 }
