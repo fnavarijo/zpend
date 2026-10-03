@@ -64,14 +64,22 @@ class CardsScreen extends ConsumerWidget {
                       const SizedBox(height: 12),
                       Text('Current statement · ${fmt.format(current.start)} – ${fmt.format(current.end)}'),
                       const SizedBox(height: 4),
-                      Meter(
-                          consumed: cardStatementSpent(txs, cardId: card.id, period: current),
-                          limit: card.targetAmount),
-                      const SizedBox(height: 12),
+                      for (final c in card.currencies) ...[
+                        Meter(
+                          consumed: cardStatementSpent(txs, cardId: card.id, currency: c, period: current),
+                          limit: card.targetFor(c),
+                          currency: c,
+                        ),
+                        const SizedBox(height: 4),
+                      ],
+                      const SizedBox(height: 8),
                       Text('Previous · ${fmt.format(previous.start)} – ${fmt.format(previous.end)}',
                           style: Theme.of(context).textTheme.bodySmall),
                       Text(
-                        Money.format(cardStatementSpent(txs, cardId: card.id, period: previous)),
+                        [
+                          for (final c in card.currencies)
+                            Money.format(cardStatementSpent(txs, cardId: card.id, currency: c, period: previous), c),
+                        ].join(' · '),
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ],

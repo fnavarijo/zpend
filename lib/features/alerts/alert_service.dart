@@ -1,3 +1,4 @@
+import '../../core/currency.dart';
 import '../../core/money.dart';
 import '../../core/month.dart';
 import '../../data/repositories/alert_repository.dart';
@@ -82,7 +83,7 @@ class AlertService {
           scope: AlertScope.card,
           scopeId: card.id,
           periodKey: period.key,
-          consumed: cardStatementSpent(txs, cardId: card.id, period: period),
+          consumed: cardStatementSpent(txs, cardId: card.id, currency: Currency.gtq, period: period),
           limit: card.targetAmount,
           alreadyFired: already,
         )) {

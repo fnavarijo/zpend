@@ -35,9 +35,9 @@ void main() {
   test('cardStatementSpent uses statement period not month', () {
     final period = statementPeriodFor(cutoffDay: 15, date: DateTime(2026, 9, 20));
     // Sep 16..Oct 15: only tx 2.
-    expect(cardStatementSpent(txs, cardId: 1, period: period), 7000);
+    expect(cardStatementSpent(txs, cardId: 1, currency: Currency.gtq, period: period), 7000);
     final prev = period.previous; // Aug 16..Sep 15: tx 1 and tx 4.
-    expect(cardStatementSpent(txs, cardId: 1, period: prev), 6000);
+    expect(cardStatementSpent(txs, cardId: 1, currency: Currency.gtq, period: prev), 6000);
   });
   test('spendByCategory sorted desc', () {
     final result = spendByCategory(txs, sep);
@@ -60,9 +60,21 @@ void main() {
     });
     test('monthSpent sums baseAmount', () => expect(monthSpent(mixed, sep), 15000 + 7850));
     test('categorySpent sums baseAmount', () => expect(categorySpent(mixed, categoryId: 2, month: sep), 3000 + 7850));
+    test('cardStatementSpent counts each pocket in its own currency', () {
+      final period = statementPeriodFor(cutoffDay: 15, date: DateTime(2026, 9, 20));
+      expect(cardStatementSpent(mixed, cardId: 1, currency: Currency.gtq, period: period), 7000);
+      expect(cardStatementSpent(mixed, cardId: 1, currency: Currency.usd, period: period), 1000);
+    });
     test('spendByCategory sums baseAmount', () {
       final result = spendByCategory(mixed, sep);
       expect(result.map((e) => (e.categoryId, e.amount)).toList(), [(1, 12000), (2, 10850)]);
     });
+  });
+
+  test('targetFor returns the pocket target', () {
+    const card = CreditCard(
+        id: 1, name: 'Visa', cutoffDay: 15, targetAmount: 300000, hasUsd: true, usdTargetAmount: 20000, usdRate: 7850000);
+    expect(card.targetFor(Currency.gtq), 300000);
+    expect(card.targetFor(Currency.usd), 20000);
   });
 }

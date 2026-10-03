@@ -110,4 +110,26 @@ void main() {
     expect(find.text(r'Has $ expenses — archive the card instead'), findsOneWidget);
     expect(find.text(r'7.85'), findsOneWidget);
   }));
+
+  testWidgets('dual card shows one meter per pocket in its currency', (tester) => run(tester, () async {
+    await tester.runAsync(() async {
+      final cat = await CategoryRepository(db).create('Food');
+      final card = await CardRepository(db)
+          .create(name: 'Visa', cutoffDay: 28, targetAmount: 300000, hasUsd: true, usdTargetAmount: 20000, usdRate: 7850000);
+      final tx = TransactionRepository(db);
+      await tx.add(date: DateTime.now(), amount: 120000, categoryId: cat, cardId: card);
+      await tx.add(
+          date: DateTime.now(), amount: 10000, categoryId: cat, cardId: card, currency: Currency.usd, rate: 7850000);
+    });
+    await tester.pumpWidget(app());
+    await settle(tester);
+
+    // Dashboard and Cards tab both show the two pockets.
+    expect(find.text('Q 1,200.00 of Q 3,000.00 · 40%'), findsOneWidget);
+    expect(find.text(r'$100.00 of $200.00 · 50%'), findsOneWidget);
+    await tester.tap(cardsTab);
+    await settle(tester);
+    expect(find.text('Q 1,200.00 of Q 3,000.00 · 40%'), findsOneWidget);
+    expect(find.text(r'$100.00 of $200.00 · 50%'), findsOneWidget);
+  }));
 }

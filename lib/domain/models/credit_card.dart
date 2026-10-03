@@ -36,6 +36,12 @@ class CreditCard {
   /// The card's pockets, GTQ first.
   List<Currency> get currencies => [if (hasGtq) Currency.gtq, if (hasUsd) Currency.usd];
 
+  /// Statement target of the [currency] pocket, in that currency's cents.
+  int targetFor(Currency currency) => switch (currency) {
+        Currency.gtq => targetAmount,
+        Currency.usd => usdTargetAmount,
+      };
+
   CreditCard copyWith({
     String? name,
     int? cutoffDay,

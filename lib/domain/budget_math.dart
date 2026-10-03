@@ -1,3 +1,4 @@
+import '../core/currency.dart';
 import '../core/month.dart';
 import 'models/models.dart';
 import 'statement_period.dart';
@@ -37,8 +38,16 @@ int categoryAvailable({
     categoryAssigned(assignments, categoryId: categoryId, month: month) -
     categorySpent(transactions, categoryId: categoryId, month: month);
 
-int cardStatementSpent(Iterable<Transaction> transactions, {required int cardId, required StatementPeriod period}) =>
-    transactions.where((t) => t.cardId == cardId && period.contains(t.date)).fold(0, (sum, t) => sum + t.amount);
+/// Spend on one pocket of a card within [period], in that pocket's [currency].
+int cardStatementSpent(
+  Iterable<Transaction> transactions, {
+  required int cardId,
+  required Currency currency,
+  required StatementPeriod period,
+}) =>
+    transactions
+        .where((t) => t.cardId == cardId && t.currency == currency && period.contains(t.date))
+        .fold(0, (sum, t) => sum + t.amount);
 
 class CategorySpend {
   const CategorySpend({required this.categoryId, required this.amount});

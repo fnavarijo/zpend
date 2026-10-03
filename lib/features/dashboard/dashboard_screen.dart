@@ -63,9 +63,16 @@ class DashboardScreen extends ConsumerWidget {
             return ListTile(
               contentPadding: EdgeInsets.zero,
               title: Text('${card.name} · ${fmt.format(period.start)} – ${fmt.format(period.end)}'),
-              subtitle: Meter(
-                consumed: cardStatementSpent(txs, cardId: card.id, period: period),
-                limit: card.targetAmount,
+              subtitle: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final c in card.currencies)
+                    Meter(
+                      consumed: cardStatementSpent(txs, cardId: card.id, currency: c, period: period),
+                      limit: card.targetFor(c),
+                      currency: c,
+                    ),
+                ],
               ),
             );
           }),
