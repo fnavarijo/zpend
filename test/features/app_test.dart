@@ -3,9 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zpend/app.dart';
+import 'package:zpend/core/currency.dart';
 import 'package:zpend/data/database.dart';
+import 'package:zpend/data/repositories/card_repository.dart';
 import 'package:zpend/data/repositories/category_repository.dart';
 import 'package:zpend/data/repositories/income_repository.dart';
+import 'package:zpend/data/repositories/transaction_repository.dart';
 import 'package:zpend/providers.dart';
 
 void main() {
@@ -73,5 +76,24 @@ void main() {
     await tester.tap(find.text('Expenses'));
     await tester.pumpAndSettle();
     expect(find.text('Food'), findsOneWidget);
+  }));
+
+  testWidgets('expense rows show the original amount and, for \$, the Q estimate', (tester) => run(tester, () async {
+    await tester.runAsync(() async {
+      final food = await CategoryRepository(db).create('Food');
+      final visa = await CardRepository(db)
+          .create(name: 'Visa', cutoffDay: 15, targetAmount: 0, hasUsd: true, usdTargetAmount: 0, usdRate: 7850000);
+      final tx = TransactionRepository(db);
+      await tx.add(date: DateTime.now(), amount: 12000, categoryId: food);
+      await tx.add(
+          date: DateTime.now(), amount: 10000, categoryId: food, cardId: visa, currency: Currency.usd, rate: 7850000);
+    });
+    await tester.pumpWidget(app());
+    await settle(tester);
+    await tester.tap(find.text('Expenses'));
+    await settle(tester);
+
+    expect(find.text('Q 120.00'), findsOneWidget);
+    expect(find.text(r'$100.00 · ≈ Q 785.00'), findsOneWidget);
   }));
 }

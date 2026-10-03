@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../core/currency.dart';
 import '../../core/money.dart';
 import '../../providers.dart';
 import '../shared/month_picker.dart';
@@ -50,7 +51,12 @@ class TransactionsScreen extends ConsumerWidget {
                         t.cardId == null ? 'Cash' : (cardNames[t.cardId] ?? 'Card'),
                         if (t.note != null) t.note!,
                       ].join(' · ')),
-                      trailing: Text(Money.format(t.amount), style: Theme.of(context).textTheme.titleMedium),
+                      trailing: Text(
+                        t.currency == Currency.gtq
+                            ? Money.format(t.amount)
+                            : '${Money.format(t.amount, t.currency)} · ≈ ${Money.format(t.baseAmount)}',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
                       onTap: () => showTransactionForm(context, existing: t),
                     ),
                   );
