@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/currency.dart';
-import '../../core/money.dart';
+import '../core/currency.dart';
+import '../core/money.dart';
 
 /// Progress bar coloured by the 75 % / 100 % thresholds.
 class Meter extends StatelessWidget {

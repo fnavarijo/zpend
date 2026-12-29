@@ -6,8 +6,8 @@ import '../../core/money.dart';
 import '../../domain/budget_math.dart';
 import '../../domain/statement_period.dart';
 import '../../providers.dart';
-import '../shared/meter.dart';
-import '../shared/month_picker.dart';
+import '../../ui/meter.dart';
+import '../../ui/month_picker.dart';
 
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
@@ -31,7 +31,11 @@ class DashboardScreen extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
       children: [
-        const MonthPicker(),
+        MonthPicker(
+          month: month,
+          onPrevious: ref.read(selectedMonthProvider.notifier).previous,
+          onNext: ref.read(selectedMonthProvider.notifier).next,
+        ),
         Card(
           child: Padding(
             padding: const EdgeInsets.all(16),

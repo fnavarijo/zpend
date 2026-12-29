@@ -6,8 +6,8 @@ import '../../core/money.dart';
 import '../../domain/budget_math.dart';
 import '../../domain/models/models.dart';
 import '../../providers.dart';
-import '../shared/amount_field.dart';
-import '../shared/month_picker.dart';
+import '../../ui/amount_field.dart';
+import '../../ui/month_picker.dart';
 
 /// Zero-based budgeting: income for the month, categories, and how much of
 /// the income is assigned to each.
@@ -30,7 +30,11 @@ class BudgetScreen extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.only(bottom: 96),
       children: [
-        const MonthPicker(),
+        MonthPicker(
+          month: month,
+          onPrevious: ref.read(selectedMonthProvider.notifier).previous,
+          onNext: ref.read(selectedMonthProvider.notifier).next,
+        ),
         Card(
           margin: const EdgeInsets.all(16),
           color: unassigned == 0

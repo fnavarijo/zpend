@@ -8,8 +8,8 @@ import '../../domain/budget_math.dart';
 import '../../domain/models/models.dart';
 import '../../domain/statement_period.dart';
 import '../../providers.dart';
-import '../shared/amount_field.dart';
-import '../shared/meter.dart';
+import '../../ui/amount_field.dart';
+import '../../ui/meter.dart';
 
 class CardsScreen extends ConsumerWidget {
   const CardsScreen({super.key});
