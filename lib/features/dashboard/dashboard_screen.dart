@@ -1,26 +1,58 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/money.dart';
+import '../../core/month.dart';
 import '../../domain/budget_math.dart';
+import '../../domain/models/models.dart';
 import '../../domain/statement_period.dart';
 import '../../providers.dart';
 import '../../ui/meter.dart';
 import '../../ui/month_picker.dart';
+import '../async_content.dart';
 
-class DashboardScreen extends ConsumerWidget {
+class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final month = ref.watch(selectedMonthProvider);
-    final txs = ref.watch(transactionsProvider).value ?? const [];
-    final income = ref.watch(incomeProvider).value ?? const [];
-    final assignments = ref.watch(assignmentsProvider).value ?? const [];
-    final cards = ref.watch(cardsProvider).value ?? const [];
-    final catNames = ref.watch(categoryNamesProvider);
+  Widget build(BuildContext context) => AsyncContent(
+        providers: [transactionsProvider, incomeProvider, assignmentsProvider, cardsProvider, categoriesProvider],
+        builder: (_, ref) => _DashboardContent(
+          month: ref.watch(selectedMonthProvider),
+          onPreviousMonth: ref.read(selectedMonthProvider.notifier).previous,
+          onNextMonth: ref.read(selectedMonthProvider.notifier).next,
+          txs: ref.watch(transactionsProvider).requireValue,
+          income: ref.watch(incomeProvider).requireValue,
+          assignments: ref.watch(assignmentsProvider).requireValue,
+          cards: ref.watch(cardsProvider).requireValue,
+          catNames: ref.watch(categoryNamesProvider),
+        ),
+      );
+}
 
+class _DashboardContent extends StatelessWidget {
+  const _DashboardContent({
+    required this.month,
+    required this.onPreviousMonth,
+    required this.onNextMonth,
+    required this.txs,
+    required this.income,
+    required this.assignments,
+    required this.cards,
+    required this.catNames,
+  });
+
+  final YearMonth month;
+  final VoidCallback onPreviousMonth;
+  final VoidCallback onNextMonth;
+  final List<Transaction> txs;
+  final List<IncomeEntry> income;
+  final List<Assignment> assignments;
+  final List<CreditCard> cards;
+  final Map<int, String> catNames;
+
+  @override
+  Widget build(BuildContext context) {
     final earned = monthIncome(income, month);
     final spent = monthSpent(txs, month);
     final unassigned = toBeAssigned(income: income, assignments: assignments, month: month);
@@ -33,8 +65,8 @@ class DashboardScreen extends ConsumerWidget {
       children: [
         MonthPicker(
           month: month,
-          onPrevious: ref.read(selectedMonthProvider.notifier).previous,
-          onNext: ref.read(selectedMonthProvider.notifier).next,
+          onPrevious: onPreviousMonth,
+          onNext: onNextMonth,
         ),
         Card(
           child: Padding(
