@@ -2,6 +2,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/month.dart';
+import '../theme/spacing.dart';
 
 /// Previous / label / next control for a month.
 class MonthPicker extends StatelessWidget {
@@ -13,11 +14,18 @@ class MonthPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        spacing: Spacing.sm,
         children: [
-          IconButton(icon: const Icon(Icons.chevron_left), onPressed: onPrevious),
-          Text(DateFormat.yMMMM().format(month.firstDay), style: Theme.of(context).textTheme.titleMedium),
-          IconButton(icon: const Icon(Icons.chevron_right), onPressed: onNext),
+          IconButton(tooltip: 'Previous month', icon: const Icon(Icons.chevron_left), onPressed: onPrevious),
+          Flexible(
+            child: Text(
+              DateFormat.yMMMM().format(month.firstDay),
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          ),
+          IconButton(tooltip: 'Next month', icon: const Icon(Icons.chevron_right), onPressed: onNext),
         ],
       );
 }

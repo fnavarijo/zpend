@@ -8,6 +8,7 @@ import 'features/dashboard/dashboard_screen.dart';
 import 'features/transactions/transaction_form.dart';
 import 'features/transactions/transactions_screen.dart';
 import 'providers.dart';
+import 'theme/app_theme.dart';
 
 class ZpendApp extends StatelessWidget {
   const ZpendApp({super.key});
@@ -15,11 +16,8 @@ class ZpendApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
         title: 'zpend',
-        theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal), useMaterial3: true),
-        darkTheme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal, brightness: Brightness.dark),
-          useMaterial3: true,
-        ),
+        theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
         home: const HomeShell(),
       );
 }

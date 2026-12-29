@@ -6,6 +6,7 @@ import '../../core/money.dart';
 import '../../domain/budget_math.dart';
 import '../../domain/models/models.dart';
 import '../../providers.dart';
+import '../../theme/spacing.dart';
 import '../../ui/amount_field.dart';
 import '../../ui/month_picker.dart';
 
@@ -109,6 +110,7 @@ class BudgetScreen extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 AmountField(controller: amount, autofocus: true),
+                const SizedBox(height: Spacing.md),
                 TextFormField(controller: note, decoration: const InputDecoration(labelText: 'Note (optional)')),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
