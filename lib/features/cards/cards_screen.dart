@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -8,8 +8,9 @@ import '../../domain/budget_math.dart';
 import '../../domain/models/models.dart';
 import '../../domain/statement_period.dart';
 import '../../providers.dart';
-import '../shared/amount_field.dart';
-import '../shared/meter.dart';
+import '../../theme/spacing.dart';
+import '../../ui/amount_field.dart';
+import '../../ui/meter.dart';
 
 class CardsScreen extends ConsumerWidget {
   const CardsScreen({super.key});
@@ -151,9 +152,12 @@ Future<void> showCardForm(BuildContext context, WidgetRef ref, {CreditCard? exis
                     child: Text('Has ${c.symbol} expenses — archive the card instead',
                         style: Theme.of(ctx).textTheme.bodySmall),
                   ),
-                if (currencies.contains(Currency.gtq))
+                const SizedBox(height: Spacing.md),
+                if (currencies.contains(Currency.gtq)) ...[
                   AmountField(
                       key: const Key('gtqTarget'), controller: gtqTarget, label: 'Q target per statement'),
+                  const SizedBox(height: Spacing.md),
+                ],
                 if (currencies.contains(Currency.usd)) ...[
                   AmountField(
                     key: const Key('usdTarget'),
@@ -161,6 +165,7 @@ Future<void> showCardForm(BuildContext context, WidgetRef ref, {CreditCard? exis
                     label: r'$ target per statement',
                     currency: Currency.usd,
                   ),
+                  const SizedBox(height: Spacing.md),
                   TextFormField(
                     key: const Key('usdRate'),
                     controller: usdRate,
@@ -168,6 +173,7 @@ Future<void> showCardForm(BuildContext context, WidgetRef ref, {CreditCard? exis
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     validator: (v) => parseRate(v ?? '') == null ? 'Enter a rate like 7.85' : null,
                   ),
+                  const SizedBox(height: Spacing.md),
                 ],
                 DropdownButtonFormField<int>(
                   initialValue: cutoff,

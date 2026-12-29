@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -6,7 +6,7 @@ import '../../core/currency.dart';
 import '../../core/money.dart';
 import '../../domain/models/models.dart';
 import '../../providers.dart';
-import '../shared/amount_field.dart';
+import '../../ui/amount_field.dart';
 
 /// Opens the add/edit sheet. Returns true when a transaction was saved.
 Future<bool> showTransactionForm(BuildContext context, {Transaction? existing}) async {

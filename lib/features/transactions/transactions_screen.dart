@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/currency.dart';
 import '../../core/money.dart';
 import '../../providers.dart';
-import '../shared/month_picker.dart';
+import '../../ui/month_picker.dart';
 import 'transaction_form.dart';
 
 class TransactionsScreen extends ConsumerWidget {
@@ -20,7 +20,11 @@ class TransactionsScreen extends ConsumerWidget {
 
     return Column(
       children: [
-        const MonthPicker(),
+        MonthPicker(
+          month: month,
+          onPrevious: ref.read(selectedMonthProvider.notifier).previous,
+          onNext: ref.read(selectedMonthProvider.notifier).next,
+        ),
         Expanded(
           child: txs.when(
             loading: () => const Center(child: CircularProgressIndicator()),
