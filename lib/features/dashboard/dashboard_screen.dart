@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:intl/intl.dart';
 
 import '../../core/money.dart';
 import '../../core/month.dart';
@@ -7,12 +6,21 @@ import '../../domain/budget_math.dart';
 import '../../domain/models/models.dart';
 import '../../domain/statement_period.dart';
 import '../../providers.dart';
+import '../../theme/spacing.dart';
+import '../../ui/amount_text.dart';
+import '../../ui/empty_state.dart';
+import '../../ui/limit_status.dart';
 import '../../ui/meter.dart';
 import '../../ui/month_picker.dart';
+import '../../ui/section_header.dart';
+import '../../ui/statement_meters.dart';
 import '../async_content.dart';
 
 class DashboardScreen extends StatelessWidget {
-  const DashboardScreen({super.key});
+  const DashboardScreen({super.key, required this.onAddCard, required this.onAddExpense});
+
+  final VoidCallback onAddCard;
+  final VoidCallback onAddExpense;
 
   @override
   Widget build(BuildContext context) => AsyncContent(
@@ -26,6 +34,8 @@ class DashboardScreen extends StatelessWidget {
           assignments: ref.watch(assignmentsProvider).requireValue,
           cards: ref.watch(cardsProvider).requireValue,
           catNames: ref.watch(categoryNamesProvider),
+          onAddCard: onAddCard,
+          onAddExpense: onAddExpense,
         ),
       );
 }
@@ -40,6 +50,8 @@ class _DashboardContent extends StatelessWidget {
     required this.assignments,
     required this.cards,
     required this.catNames,
+    required this.onAddCard,
+    required this.onAddExpense,
   });
 
   final YearMonth month;
@@ -50,109 +62,137 @@ class _DashboardContent extends StatelessWidget {
   final List<Assignment> assignments;
   final List<CreditCard> cards;
   final Map<int, String> catNames;
+  final VoidCallback onAddCard;
+  final VoidCallback onAddExpense;
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final quiet = theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     final earned = monthIncome(income, month);
     final spent = monthSpent(txs, month);
-    final unassigned = toBeAssigned(income: income, assignments: assignments, month: month);
     final byCategory = spendByCategory(txs, month);
-    final text = Theme.of(context).textTheme;
-    final fmt = DateFormat.MMMd();
+    final today = DateTime.now();
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
+      // Room at the bottom so the last row can scroll clear of the add button.
+      padding: const EdgeInsets.fromLTRB(Spacing.lg, 0, Spacing.lg, 96),
       children: [
-        MonthPicker(
-          month: month,
-          onPrevious: onPreviousMonth,
-          onNext: onNextMonth,
-        ),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Spent vs. earned', style: text.titleMedium),
-                const SizedBox(height: 8),
-                Meter(consumed: spent, limit: earned, emptyLabel: 'no income yet'),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    _Stat(label: 'Earned', value: earned),
-                    _Stat(label: 'Spent', value: spent),
-                    _Stat(label: 'Left', value: earned - spent, highlightNegative: true),
-                    _Stat(label: 'Unassigned', value: unassigned, highlightNegative: true),
-                  ],
-                ),
-              ],
-            ),
+        MonthPicker(month: month, onPrevious: onPreviousMonth, onNext: onNextMonth),
+        const SizedBox(height: Spacing.sm),
+        MergeSemantics(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Left this month', style: quiet),
+              AmountText(earned - spent, style: theme.textTheme.displayMedium),
+            ],
           ),
         ),
-        const SizedBox(height: 16),
-        Text('Cards', style: text.titleMedium),
-        if (cards.isEmpty) const ListTile(title: Text('Add a card to track statement targets.')),
+        const SizedBox(height: Spacing.lg),
+        Text('Spent vs. earned', style: theme.textTheme.titleSmall),
+        const SizedBox(height: Spacing.sm),
+        Meter(consumed: spent, limit: earned, emptyLabel: 'no income yet'),
+        const SizedBox(height: Spacing.md),
+        const Divider(),
+        _LabelledAmount(
+          label: Text('Unassigned', style: quiet),
+          cents: toBeAssigned(income: income, assignments: assignments, month: month),
+        ),
+        const Divider(),
+        const SectionHeader('Cards'),
+        if (cards.isEmpty)
+          EmptyState(
+            message: 'Add a card to track its statement targets.',
+            action: (label: 'Add a card', onPressed: onAddCard),
+          ),
         for (final card in cards)
-          Builder(builder: (context) {
-            final period = statementPeriodFor(cutoffDay: card.cutoffDay, date: DateTime.now());
-            return ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text('${card.name} · ${fmt.format(period.start)} – ${fmt.format(period.end)}'),
-              subtitle: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final c in card.currencies)
-                    Meter(
-                      consumed: cardStatementSpent(txs, cardId: card.id, currency: c, period: period),
-                      limit: card.targetFor(c),
-                      currency: c,
-                    ),
-                ],
-              ),
-            );
-          }),
-        const SizedBox(height: 16),
-        Text('Where the money went', style: text.titleMedium),
-        if (byCategory.isEmpty) const ListTile(title: Text('No expenses yet this month.')),
+          Padding(
+            padding: const EdgeInsets.only(bottom: Spacing.lg),
+            child: _statement(card, statementPeriodFor(cutoffDay: card.cutoffDay, date: today)),
+          ),
+        const SectionHeader('Where the money went'),
+        if (byCategory.isEmpty)
+          EmptyState(
+            message: 'No expenses yet this month.',
+            action: (label: 'Log an expense', onPressed: onAddExpense),
+          ),
         for (final row in byCategory)
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(catNames[row.categoryId] ?? 'Category'),
-            subtitle: Meter(
-              consumed: row.amount,
-              limit: categoryAssigned(assignments, categoryId: row.categoryId, month: month),
-            ),
-            trailing: Text(
-              spent == 0 ? '' : '${(row.amount * 100 / spent).round()}%',
-              style: text.labelLarge,
-            ),
+          _CategoryRow(
+            name: catNames[row.categoryId] ?? 'Category',
+            spent: row.amount,
+            assigned: categoryAssigned(assignments, categoryId: row.categoryId, month: month),
+            sharePercent: (row.amount * 100 / spent).round(),
           ),
       ],
     );
   }
+
+  Widget _statement(CreditCard card, StatementPeriod period) => StatementMeters(
+        cardName: card.name,
+        start: period.start,
+        end: period.end,
+        pockets: [
+          for (final c in card.currencies)
+            (
+              currency: c,
+              spent: cardStatementSpent(txs, cardId: card.id, currency: c, period: period),
+              target: card.targetFor(c),
+            ),
+        ],
+      );
 }
 
-class _Stat extends StatelessWidget {
-  const _Stat({required this.label, required this.value, this.highlightNegative = false});
-  final String label;
-  final int value;
-  final bool highlightNegative;
+/// Spend on a category. Its budget meter appears only once it needs attention.
+class _CategoryRow extends StatelessWidget {
+  const _CategoryRow({required this.name, required this.spent, required this.assigned, required this.sharePercent});
+  final String name;
+  final int spent;
+  final int assigned;
+  final int sharePercent;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Expanded(
+    final needsAttention = LimitStatus.fromRatio(Money.ratio(spent, assigned)) != LimitStatus.normal;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: Spacing.sm),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Spacing.xs,
         children: [
-          Text(label, style: Theme.of(context).textTheme.labelSmall),
-          Text(
-            Money.format(value),
-            style: TextStyle(
-              fontWeight: FontWeight.w600,
-              color: highlightNegative && value < 0 ? scheme.error : null,
-            ),
+          _LabelledAmount(label: Text(name), cents: spent, sharePercent: sharePercent),
+          if (needsAttention) Meter(consumed: spent, limit: assigned),
+        ],
+      ),
+    );
+  }
+}
+
+/// A label and its amount on one line, or on two when they don't fit.
+class _LabelledAmount extends StatelessWidget {
+  const _LabelledAmount({required this.label, required this.cents, this.sharePercent});
+  final Widget label;
+  final int cents;
+  final int? sharePercent;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final share = sharePercent;
+    return MergeSemantics(
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        spacing: Spacing.sm,
+        children: [
+          label,
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: Spacing.sm,
+            children: [
+              Flexible(child: AmountText(cents)),
+              if (share != null)
+                Text('$share%', style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            ],
           ),
         ],
       ),
