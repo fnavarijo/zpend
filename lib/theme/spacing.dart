@@ -9,6 +9,7 @@ abstract final class Spacing {
 
 /// Corner radii, in logical pixels.
 abstract final class Radii {
+  static const double xs = 4;
   static const double sm = 8;
   static const double md = 12;
   static const double lg = 20;

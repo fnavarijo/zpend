@@ -5,13 +5,16 @@ import 'package:material_ui/material_ui.dart';
 class StatusColors extends ThemeExtension<StatusColors> {
   const StatusColors({required this.warning, required this.over});
 
-  static const light = StatusColors(warning: Color(0xFF8A5000), over: Color(0xFFBA1A1A));
-  static const dark = StatusColors(warning: Color(0xFFFFB870), over: Color(0xFFFFB4AB));
+  /// Going over a limit uses Material's error colour; only the warning is ours.
+  factory StatusColors.from(ColorScheme scheme) => StatusColors(
+        warning: scheme.brightness == Brightness.dark ? const Color(0xFFFFB870) : const Color(0xFF8A5000),
+        over: scheme.error,
+      );
 
   /// The theme's colours, or the defaults when the app theme isn't installed.
   static StatusColors of(BuildContext context) {
     final theme = Theme.of(context);
-    return theme.extension<StatusColors>() ?? (theme.brightness == Brightness.dark ? dark : light);
+    return theme.extension<StatusColors>() ?? StatusColors.from(theme.colorScheme);
   }
 
   final Color warning;

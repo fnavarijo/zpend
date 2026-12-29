@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/currency.dart';
 import '../core/money.dart';
-import '../theme/app_theme.dart';
 import '../theme/spacing.dart';
+import '../theme/text_styles.dart';
 import 'limit_status.dart';
 
 /// Spending against a limit, with its [LimitStatus] in colour and words.
@@ -49,7 +49,7 @@ class Meter extends StatelessWidget {
             color: color,
             backgroundColor: theme.colorScheme.surfaceContainerHighest,
             minHeight: 8,
-            borderRadius: BorderRadius.circular(Spacing.xs),
+            borderRadius: BorderRadius.circular(Radii.xs),
           ),
           const SizedBox(height: Spacing.xs),
           Wrap(
@@ -79,7 +79,7 @@ class _StatusLabel extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: MediaQuery.textScalerOf(context).scale(14), color: color),
+        Icon(icon, size: 14, applyTextScaling: true, color: color),
         const SizedBox(width: Spacing.xs),
         Flexible(child: Text(status.label, style: style.copyWith(color: color))),
       ],

@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zpend/core/currency.dart';
 import 'package:zpend/domain/alert_engine.dart';
 import 'package:zpend/theme/app_theme.dart';
-import 'package:zpend/theme/status_colors.dart';
 import 'package:zpend/ui/limit_status.dart';
 import 'package:zpend/ui/meter.dart';
 
@@ -15,8 +14,8 @@ void main() {
 
   for (final (percent, label, color) in [
     (74, 'On track', AppTheme.light.colorScheme.primary),
-    (75, 'Near limit', StatusColors.light.warning),
-    (100, 'Over limit', StatusColors.light.over),
+    (75, 'Near limit', const Color(0xFF8A5000)),
+    (100, 'Over limit', AppTheme.light.colorScheme.error),
   ]) {
     testWidgets('$percent% reads "$label"', (tester) async {
       await pumpComponent(tester, Meter(consumed: percent * 100, limit: 10000));
@@ -37,7 +36,7 @@ void main() {
 
   testWidgets('falls back to default status colours without the app theme', (tester) async {
     await pumpComponent(tester, const Meter(consumed: 80, limit: 100), theme: ThemeData.dark());
-    expect(fill(tester), StatusColors.dark.warning);
+    expect(fill(tester), const Color(0xFFFFB870));
   });
 
   test('status changes at the alert thresholds', () {

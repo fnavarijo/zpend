@@ -4,18 +4,17 @@ import 'spacing.dart';
 import 'status_colors.dart';
 
 abstract final class AppTheme {
-  static final light = _build(Brightness.light);
-  static final dark = _build(Brightness.dark);
+  // Getters, so hot reload picks up theme edits.
+  static ThemeData get light => _build(Brightness.light);
+  static ThemeData get dark => _build(Brightness.dark);
 
   static ThemeData _build(Brightness brightness) {
     final scheme = ColorScheme.fromSeed(seedColor: Colors.teal, brightness: brightness);
-    final base = ThemeData(colorScheme: scheme);
     const buttonSize = Size(64, 48);
-    return base.copyWith(
-      extensions: [brightness == Brightness.dark ? StatusColors.dark : StatusColors.light],
-      textTheme: base.textTheme.copyWith(
-        displayMedium: base.textTheme.displayMedium?.copyWith(fontWeight: FontWeight.w500),
-      ),
+    return ThemeData(
+      colorScheme: scheme,
+      extensions: [StatusColors.from(scheme)],
+      textTheme: const TextTheme(displayMedium: TextStyle(fontWeight: FontWeight.w500)),
       inputDecorationTheme: const InputDecorationThemeData(
         border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(Radii.md))),
       ),
@@ -39,9 +38,4 @@ abstract final class AppTheme {
       textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(minimumSize: buttonSize)),
     );
   }
-}
-
-extension TabularFigures on TextStyle {
-  /// Equal-width digits, so amounts line up.
-  TextStyle get tabular => copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
 }
