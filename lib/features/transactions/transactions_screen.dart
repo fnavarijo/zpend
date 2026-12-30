@@ -1,9 +1,14 @@
+import 'package:flutter_slidable/flutter_slidable.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/month.dart';
 import '../../domain/models/models.dart';
 import '../../providers.dart';
+import '../../theme/spacing.dart';
+import '../../ui/empty_state.dart';
 import '../../ui/month_picker.dart';
+import '../../ui/section_header.dart';
 import '../async_content.dart';
 import 'expense_row.dart';
 import 'transaction_form.dart';
@@ -47,20 +52,56 @@ class _TransactionsContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final list = txs.where((t) => month.contains(t.date)).toList();
+    final days = _byDay(txs.where((tx) => month.contains(tx.date)));
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        MonthPicker(month: month, onPrevious: onPreviousMonth, onNext: onNextMonth),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Spacing.lg),
+          child: MonthPicker(month: month, onPrevious: onPreviousMonth, onNext: onNextMonth),
+        ),
         Expanded(
-          child: list.isEmpty
-              ? const Center(child: Text('No expenses this month. Tap + to add one.'))
-              : ListView.builder(
-                  itemCount: list.length,
-                  itemBuilder: (context, i) => _row(context, list[i]),
+          child: days.isEmpty
+              ? SingleChildScrollView(
+                  padding: const EdgeInsets.all(Spacing.lg),
+                  child: EmptyState(
+                    message: 'No expenses this month.',
+                    action: (label: 'Log an expense', onPressed: () => showTransactionForm(context)),
+                  ),
+                )
+              // Keeps at most one row open.
+              : SlidableAutoCloseBehavior(
+                  child: ListView(
+                    // Room at the bottom so the last row can scroll clear of the add button.
+                    padding: const EdgeInsets.only(bottom: 96),
+                    children: [
+                      for (final MapEntry(key: day, value: dayTxs) in days.entries)
+                        Column(
+                          key: ValueKey(day),
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: Spacing.lg),
+                              child: SectionHeader(DateFormat.MMMEd().format(day)),
+                            ),
+                            for (final tx in dayTxs) _row(context, tx),
+                          ],
+                        ),
+                    ],
+                  ),
                 ),
         ),
       ],
     );
+  }
+
+  /// Groups [txs] by day, keeping their order: newest first.
+  Map<DateTime, List<Transaction>> _byDay(Iterable<Transaction> txs) {
+    final days = <DateTime, List<Transaction>>{};
+    for (final tx in txs) {
+      days.putIfAbsent(DateUtils.dateOnly(tx.date), () => []).add(tx);
+    }
+    return days;
   }
 
   Widget _row(BuildContext context, Transaction tx) => ExpenseRow(
