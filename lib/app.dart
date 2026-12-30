@@ -33,10 +33,11 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   int _index = 0;
 
   static const _titles = ['Dashboard', 'Expenses', 'Budget', 'Cards'];
-  static const _screens = [DashboardScreen(), TransactionsScreen(), BudgetScreen(), CardsScreen()];
 
   @override
   Widget build(BuildContext context) {
+    void addExpense() => showTransactionForm(context);
+    void addCard() => showCardForm(context, ref);
     final unseen = ref.watch(unseenAlertCountProvider).value ?? 0;
     return Scaffold(
       appBar: AppBar(
@@ -53,26 +54,50 @@ class _HomeShellState extends ConsumerState<HomeShell> {
           ),
         ],
       ),
-      body: IndexedStack(index: _index, children: _screens),
+      body: IndexedStack(
+        index: _index,
+        children: [
+          DashboardScreen(onAddCard: addCard, onAddExpense: addExpense),
+          const TransactionsScreen(),
+          const BudgetScreen(),
+          const CardsScreen(),
+        ],
+      ),
       floatingActionButton: _index == 3
           ? FloatingActionButton(
               tooltip: 'Add card',
-              onPressed: () => showCardForm(context, ref),
+              onPressed: addCard,
               child: const Icon(Icons.add_card),
             )
           : FloatingActionButton(
               tooltip: 'Add expense',
-              onPressed: () => showTransactionForm(context),
+              onPressed: addExpense,
               child: const Icon(Icons.add),
             ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (i) => setState(() => _index = i),
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.dashboard_outlined), label: 'Dashboard'),
-          NavigationDestination(icon: Icon(Icons.receipt_long_outlined), label: 'Expenses'),
-          NavigationDestination(icon: Icon(Icons.account_balance_wallet_outlined), label: 'Budget'),
-          NavigationDestination(icon: Icon(Icons.credit_card_outlined), label: 'Cards'),
+          NavigationDestination(
+            icon: Icon(Icons.dashboard_outlined),
+            selectedIcon: Icon(Icons.dashboard),
+            label: 'Dashboard',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.receipt_long_outlined),
+            selectedIcon: Icon(Icons.receipt_long),
+            label: 'Expenses',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.account_balance_wallet_outlined),
+            selectedIcon: Icon(Icons.account_balance_wallet),
+            label: 'Budget',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.credit_card_outlined),
+            selectedIcon: Icon(Icons.credit_card),
+            label: 'Cards',
+          ),
         ],
       ),
     );

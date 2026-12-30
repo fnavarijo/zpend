@@ -22,11 +22,10 @@ void main() {
   });
 
   testWidgets('fits a narrow phone with large text', (tester) async {
-    useNarrowPhone(tester);
+    useNarrowPhoneWithLargeText(tester);
     await pumpComponent(
       tester,
       MonthPicker(month: const YearMonth(2026, 9), onPrevious: () {}, onNext: () {}),
-      textScale: 2,
     );
     expect(tester.takeException(), isNull);
   });
