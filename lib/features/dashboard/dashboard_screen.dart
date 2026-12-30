@@ -74,8 +74,7 @@ class _DashboardContent extends StatelessWidget {
     final today = DateTime.now();
 
     return ListView(
-      // Room at the bottom so the last row can scroll clear of the add button.
-      padding: const EdgeInsets.fromLTRB(Spacing.lg, 0, Spacing.lg, 96),
+      padding: const EdgeInsets.fromLTRB(Spacing.lg, 0, Spacing.lg, Spacing.belowList),
       children: [
         MonthPicker(month: month, onPrevious: onPreviousMonth, onNext: onNextMonth),
         const SizedBox(height: Spacing.sm),

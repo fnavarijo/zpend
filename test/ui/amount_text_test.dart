@@ -15,6 +15,16 @@ void main() {
     expect(colorOf(tester, r'$1,234.56'), isNot(error));
   });
 
+  testWidgets('shows the quetzal estimate after a foreign amount', (tester) async {
+    await pumpComponent(tester, const AmountText(10000, currency: Currency.usd, estimate: 78500));
+    expect(find.text(r'$100.00 · ≈ Q 785.00'), findsOneWidget);
+  });
+
+  testWidgets('uses equal-width digits', (tester) async {
+    await pumpComponent(tester, const AmountText(100));
+    expect(tester.widget<Text>(find.text('Q 1.00')).style?.fontFeatures, [const FontFeature.tabularFigures()]);
+  });
+
   testWidgets('only negative amounts use the error colour', (tester) async {
     await pumpComponent(tester, const Column(children: [AmountText(-100), AmountText(0)]));
     expect(colorOf(tester, '-Q 1.00'), error);
