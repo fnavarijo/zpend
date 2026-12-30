@@ -16,6 +16,7 @@ abstract final class AppTheme {
       extensions: [StatusColors.from(scheme)],
       textTheme: const TextTheme(displayMedium: TextStyle(fontWeight: FontWeight.w500)),
       inputDecorationTheme: const InputDecorationThemeData(
+        errorMaxLines: 3,
         border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(Radii.md))),
       ),
       cardTheme: CardThemeData(
@@ -26,7 +27,6 @@ abstract final class AppTheme {
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: scheme.surfaceContainerLow,
-        showDragHandle: true,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.lg)),
         ),
