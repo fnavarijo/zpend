@@ -48,8 +48,8 @@ void main() {
   });
 
   testWidgets('fits a narrow phone with large text', (tester) async {
-    useNarrowPhone(tester);
-    await pumpComponent(tester, const Meter(consumed: 123456789, limit: 100000000), textScale: 2);
+    useNarrowPhoneWithLargeText(tester);
+    await pumpComponent(tester, const Meter(consumed: 123456789, limit: 100000000));
     expect(tester.takeException(), isNull);
   });
 }

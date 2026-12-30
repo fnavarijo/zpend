@@ -7,6 +7,7 @@ import '../../domain/models/models.dart';
 import '../../domain/statement_period.dart';
 import '../../providers.dart';
 import '../../theme/spacing.dart';
+import '../../theme/text_styles.dart';
 import '../../ui/amount_text.dart';
 import '../../ui/empty_state.dart';
 import '../../ui/limit_status.dart';
@@ -122,7 +123,7 @@ class _DashboardContent extends StatelessWidget {
             name: catNames[row.categoryId] ?? 'Category',
             spent: row.amount,
             assigned: categoryAssigned(assignments, categoryId: row.categoryId, month: month),
-            sharePercent: (row.amount * 100 / spent).round(),
+            sharePercent: (Money.ratio(row.amount, spent) * 100).round(),
           ),
       ],
     );
@@ -177,7 +178,6 @@ class _LabelledAmount extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final share = sharePercent;
     return MergeSemantics(
       child: Wrap(
@@ -190,12 +190,31 @@ class _LabelledAmount extends StatelessWidget {
             spacing: Spacing.sm,
             children: [
               Flexible(child: AmountText(cents)),
-              if (share != null)
-                Text('$share%', style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+              if (share != null) _Share(share),
             ],
           ),
         ],
       ),
+    );
+  }
+}
+
+/// A percentage that always takes the width of "100%", so the amounts beside
+/// it line up across rows.
+class _Share extends StatelessWidget {
+  const _Share(this.percent);
+  final int percent;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final style = theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant).tabular;
+    return Stack(
+      alignment: AlignmentDirectional.centerEnd,
+      children: [
+        ExcludeSemantics(child: Visibility.maintain(visible: false, child: Text('100%', style: style))),
+        Text('$percent%', style: style),
+      ],
     );
   }
 }

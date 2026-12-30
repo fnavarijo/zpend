@@ -22,11 +22,10 @@ void main() {
   });
 
   testWidgets('a long amount shrinks to fit a narrow phone', (tester) async {
-    useNarrowPhone(tester);
+    useNarrowPhoneWithLargeText(tester);
     await pumpComponent(
       tester,
       AmountText(-12345678900, style: AppTheme.light.textTheme.displayMedium),
-      textScale: 2,
     );
     expect(tester.takeException(), isNull);
     expect(tester.getRect(find.text('-Q 123,456,789.00')).right, lessThanOrEqualTo(360.5));

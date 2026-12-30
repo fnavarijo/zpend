@@ -29,10 +29,10 @@ void main() {
   });
 
   testWidgets('fits a narrow phone with large text', (tester) async {
-    useNarrowPhone(tester);
+    useNarrowPhoneWithLargeText(tester);
     final controller = TextEditingController(text: '1,234,567.89');
     addTearDown(controller.dispose);
-    await pumpComponent(tester, AmountField(controller: controller), textScale: 2);
+    await pumpComponent(tester, AmountField(controller: controller));
     expect(tester.takeException(), isNull);
   });
 }

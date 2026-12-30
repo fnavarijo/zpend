@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:zpend/core/currency.dart';
 import 'package:zpend/core/month.dart';
 import 'package:zpend/domain/models/models.dart';
 import 'package:zpend/features/dashboard/dashboard_screen.dart';
@@ -28,7 +29,6 @@ void main() {
     Map<int, int> assigned = const {},
     List<CreditCard> cards = const [],
     Stream<List<IncomeEntry>> Function()? income,
-    double textScale = 1,
   }) async {
     await tester.pumpWidget(ProviderScope(
       overrides: [
@@ -45,10 +45,6 @@ void main() {
       ],
       child: MaterialApp(
         theme: AppTheme.light,
-        builder: (context, app) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
-          child: app!,
-        ),
         home: Scaffold(
           body: DashboardScreen(onAddCard: () => taps.add('card'), onAddExpense: () => taps.add('expense')),
         ),
@@ -84,6 +80,50 @@ void main() {
     expect(find.text('Q 105.00 of Q 100.00 · 105%'), findsOneWidget);
   });
 
+  testWidgets('category amounts line up whatever the width of their share', (tester) async {
+    await pump(tester, txs: [expense(1, 9200), expense(2, 800)]);
+    expect(find.text('92%'), findsOneWidget);
+    expect(find.text('8%'), findsOneWidget);
+    expect(tester.getRect(find.text('Q 92.00')).right, tester.getRect(find.text('Q 8.00')).right);
+    expect(find.bySemanticsLabel(RegExp(r'^Food\s+Q 8\.00\s+8%$')), findsOneWidget);
+  });
+
+  testWidgets(r'a $ expense that rounds to zero quetzales does not break the shares', (tester) async {
+    await pump(tester, txs: [
+      Transaction(
+        id: 1,
+        date: now,
+        amount: 1,
+        categoryId: 1,
+        cardId: 1,
+        note: null,
+        currency: Currency.usd,
+        rate: 100000,
+      ),
+    ]);
+    expect(find.text('Rent'), findsOneWidget);
+    expect(find.text('0%'), findsOneWidget);
+  });
+
+  testWidgets('changing the month keeps the card statement on today', (tester) async {
+    await pump(
+      tester,
+      earned: 100000,
+      txs: [Transaction(id: 1, date: now, amount: 5000, categoryId: 1, cardId: 1, note: null)],
+      cards: [const CreditCard(id: 1, name: 'Visa', cutoffDay: 15, targetAmount: 20000)],
+    );
+    String statement() => tester.widget<Text>(find.textContaining('Statement ')).data!;
+    final before = statement();
+    expect(find.text('Q 950.00'), findsOneWidget);
+    expect(find.text('Q 50.00 of Q 200.00 · 25%'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Previous month'));
+    await tester.pump();
+    expect(find.text('Q 950.00'), findsNothing);
+    expect(statement(), before);
+    expect(find.text('Q 50.00 of Q 200.00 · 25%'), findsOneWidget);
+  });
+
   testWidgets('empty sections offer the next step', (tester) async {
     await pump(tester);
     await tester.tap(find.text('Add a card'));
@@ -116,7 +156,7 @@ void main() {
 
   for (final (label, filled) in [('filled', true), ('empty', false)]) {
     testWidgets('$label dashboard fits a narrow phone with large text', (tester) async {
-      useNarrowPhone(tester);
+      useNarrowPhoneWithLargeText(tester);
       await pump(
         tester,
         earned: filled ? 123456700 : 0,
@@ -134,7 +174,6 @@ void main() {
               usdRate: 7850000,
             ),
         ],
-        textScale: 2,
       );
       await tester.drag(find.byType(ListView), const Offset(0, -3000));
       await tester.pump();
