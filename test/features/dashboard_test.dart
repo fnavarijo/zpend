@@ -139,16 +139,33 @@ void main() {
     expect(find.byType(PieChart), findsNothing);
   });
 
-  testWidgets('donut animates unless motion is reduced', (tester) async {
-    await pump(tester, txs: [expense(1, 5000)]);
-    expect(donut(tester).duration, isNot(Duration.zero));
+  testWidgets('slices carry the number of their row when there is room', (tester) async {
+    tester.view.physicalSize = const Size(2400, 4800); // Tall enough to build every row.
+    addTearDown(tester.view.reset);
+    await pump(tester, txs: [expense(2, 6000), expense(1, 3500), expense(3, 500)]);
 
-    tester.platformDispatcher.accessibilityFeaturesTestValue =
-        const FakeAccessibilityFeatures(disableAnimations: true);
-    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
-    await tester.pump();
-    expect(donut(tester).duration, Duration.zero);
+    final sections = donut(tester).data.sections;
+    expect([for (final s in sections) (s.value, s.title, s.showTitle)],
+        [(6000, '1', true), (3500, '2', true), (500, '3', false)]);
+    for (final (name, number) in [('Food', '1'), ('Rent', '2'), ('Fun', '3')]) {
+      expect(tester.getCenter(find.text(number)).dy, closeTo(tester.getCenter(find.text(name)).dy, 1));
+    }
   });
+
+  for (final (platform, reduced) in const [
+    ('Android', FakeAccessibilityFeatures(disableAnimations: true)),
+    ('iOS', FakeAccessibilityFeatures(reduceMotion: true)),
+  ]) {
+    testWidgets('donut animates unless motion is reduced on $platform', (tester) async {
+      await pump(tester, txs: [expense(1, 5000)]);
+      expect(donut(tester).duration, isNot(Duration.zero));
+
+      tester.platformDispatcher.accessibilityFeaturesTestValue = reduced;
+      addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      await pump(tester, txs: [expense(1, 5000)]);
+      expect(donut(tester).duration, Duration.zero);
+    });
+  }
 
   testWidgets('changing the month keeps the card statement on today', (tester) async {
     await pump(

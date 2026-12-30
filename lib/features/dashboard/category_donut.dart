@@ -3,11 +3,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../theme/spacing.dart';
 
+/// How many categories get their own slice; the rest are grouped as "Other".
+const maxRankedCategories = 5;
+
 /// One slice of the donut. The slice without a [rank] is "Other".
 typedef DonutSlice = ({int? rank, String label, int amount, int percent});
 
-/// Slices run clockwise from the top. Each carries the same number and shade as
-/// its [RankMarker] in the list, so it can be told apart without colour.
+/// Slices run clockwise from the top, in list order. Each shares its shade with
+/// its [RankMarker], and its number too when there is room, so colour is never
+/// the only cue.
 class CategoryDonut extends StatelessWidget {
   const CategoryDonut({super.key, required this.slices});
 
@@ -30,7 +34,7 @@ class CategoryDonut extends StatelessWidget {
       child: SizedBox(
         height: 2 * (_holeRadius + _ringWidth),
         child: PieChart(
-          duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : Durations.medium2,
+          duration: _reducesMotion(context) ? Duration.zero : Durations.medium2,
           curve: Easing.standard,
           PieChartData(
             startDegreeOffset: -90,
@@ -53,6 +57,11 @@ class CategoryDonut extends StatelessWidget {
       ),
     );
   }
+
+  /// iOS reports its setting separately, and [MediaQuery] leaves it out.
+  bool _reducesMotion(BuildContext context) =>
+      MediaQuery.disableAnimationsOf(context) ||
+      View.of(context).platformDispatcher.accessibilityFeatures.reduceMotion;
 }
 
 /// Ties a row of the list to its slice of the donut. Screen readers skip it,
@@ -82,15 +91,13 @@ class RankMarker extends StatelessWidget {
   }
 }
 
-/// How many categories get their own slice; the rest are grouped as "Other".
-const rankedCategories = 5;
-
 /// One hue that fades as the rank drops, so it can't be mistaken for a status
 /// colour, and dark enough for its number to be readable. "Other" is grey.
 Color rankColor(ColorScheme scheme, int? rank) {
   if (rank == null) return scheme.outline;
   final isDark = scheme.brightness == Brightness.dark;
   final strongest = isDark ? scheme.primaryFixed : scheme.onPrimaryFixed;
+  // As faint as the shades can go while staying above 4.5:1 on the surface.
   final faintest = Color.lerp(scheme.primary, scheme.surface, isDark ? 0.35 : 0.08)!;
-  return Color.lerp(strongest, faintest, (rank - 1) / (rankedCategories - 1))!;
+  return Color.lerp(strongest, faintest, (rank - 1) / (maxRankedCategories - 1))!;
 }

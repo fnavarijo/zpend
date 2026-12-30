@@ -27,8 +27,8 @@ class CategoryBreakdown extends StatelessWidget {
         action: (label: 'Log an expense', onPressed: onAddExpense),
       );
     }
-    final ranked = categories.take(rankedCategories).toList();
-    final others = categories.skip(rankedCategories).toList();
+    final ranked = categories.take(maxRankedCategories).toList();
+    final others = categories.skip(maxRankedCategories).toList();
     final otherSpent = others.fold(0, (sum, category) => sum + category.spent);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
