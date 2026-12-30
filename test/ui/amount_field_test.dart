@@ -35,4 +35,18 @@ void main() {
     await pumpComponent(tester, AmountField(controller: controller));
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('a prominent amount shrinks to fit instead of being cut off', (tester) async {
+    useNarrowPhoneWithLargeText(tester);
+    final controller = TextEditingController(text: '1');
+    addTearDown(controller.dispose);
+    await pumpComponent(tester, AmountField(controller: controller, prominent: true));
+    EditableTextState editable() => tester.state<EditableTextState>(find.byType(EditableText));
+    final fullSize = editable().widget.style.fontSize!;
+
+    controller.text = '12.34';
+    await tester.pump();
+    expect(editable().widget.style.fontSize, lessThan(fullSize));
+    expect(editable().renderEditable.maxScrollExtent, 0);
+  });
 }

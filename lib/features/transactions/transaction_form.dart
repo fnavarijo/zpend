@@ -53,10 +53,10 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
   }
 
   Future<void> _save() async {
-    if (!_formKey.currentState!.validate() || _categoryId == null) {
-      if (_categoryId == null) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Pick a category')));
-      }
+    final invalid = _formKey.currentState!.validateGranularly();
+    if (invalid.isNotEmpty) {
+      // The message may be scrolled out of view.
+      await Scrollable.ensureVisible(invalid.first.context);
       return;
     }
     setState(() => _saving = true);
@@ -117,6 +117,7 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
     final isNew = widget.existing == null;
     return Form(
       key: _formKey,
+      autovalidateMode: AutovalidateMode.onUserInteractionIfError,
       child: FormSheet(
         title: isNew ? 'New expense' : 'Edit expense',
         actionLabel: isNew ? 'Add expense' : 'Save',
@@ -129,31 +130,34 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
               controller: _amount,
               autofocus: isNew,
               currency: _pocket.currency,
+              prominent: true,
             ),
             if (_pocket.currency != Currency.gtq)
               _BaseEstimate(amount: _amount, rate: _rateFor(_pocket, cards)),
-            const SizedBox(height: Spacing.md),
+            const SizedBox(height: Spacing.lg),
             DropdownButtonFormField<int>(
               key: const Key('category'),
               initialValue: _categoryId,
               decoration: const InputDecoration(labelText: 'Category'),
               items: [for (final c in categories) DropdownMenuItem(value: c.id, child: Text(c.name))],
-              onChanged: (v) => setState(() => _categoryId = v),
+              validator: (id) => id == null ? 'Pick a category' : null,
+              onChanged: (id) => setState(() => _categoryId = id),
             ),
-            const SizedBox(height: Spacing.md),
-            Text('Paid with', style: Theme.of(context).textTheme.labelLarge),
+            const SizedBox(height: Spacing.lg),
+            Text('Paid with', style: Theme.of(context).textTheme.bodyMedium),
             const SizedBox(height: Spacing.sm),
             PocketChips(
               cards: cards,
               selected: _pocket,
               onSelected: (pocket) => setState(() => _pocket = pocket),
             ),
-            const SizedBox(height: Spacing.md),
+            const SizedBox(height: Spacing.lg),
             DateField(
               label: 'Purchase date',
               date: _date,
               onChanged: (date) => setState(() => _date = date),
             ),
+            const SizedBox(height: Spacing.lg),
             TextFormField(
               controller: _note,
               decoration: const InputDecoration(labelText: 'Note (optional)'),
@@ -182,7 +186,7 @@ class _BaseEstimate extends StatelessWidget {
             padding: const EdgeInsets.only(top: Spacing.xs),
             child: Text(
               '≈ ${Money.format(toBase(cents, rate))} at ${formatRate(rate)}',
-              style: Theme.of(context).textTheme.bodySmall,
+              style: Theme.of(context).textTheme.bodyMedium,
             ),
           );
         },

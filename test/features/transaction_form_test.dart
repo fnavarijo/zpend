@@ -10,6 +10,9 @@ import 'package:zpend/data/repositories/transaction_repository.dart';
 import 'package:zpend/domain/models/models.dart';
 import 'package:zpend/features/transactions/transaction_form.dart';
 import 'package:zpend/providers.dart';
+import 'package:zpend/theme/app_theme.dart';
+
+import '../ui/pump.dart';
 
 void main() {
   late AppDatabase db;
@@ -44,10 +47,11 @@ void main() {
         await CardRepository(db).create(name: 'BI', cutoffDay: 10, targetAmount: 100000);
       });
 
-  Future<void> openForm(WidgetTester tester, {Transaction? existing}) async {
+  Future<void> openForm(WidgetTester tester, {Transaction? existing, ThemeData? theme}) async {
     await tester.pumpWidget(ProviderScope(
       overrides: [databaseProvider.overrideWithValue(db)],
       child: MaterialApp(
+        theme: theme,
         home: Scaffold(
           body: Builder(
             builder: (context) => TextButton(
@@ -137,5 +141,43 @@ void main() {
     await openForm(tester);
     expect(tester.takeException(), isNull);
     expect(find.byType(ChoiceChip), findsNWidgets(7));
+  }));
+
+  testWidgets('a missing category shows a message beside the field until one is picked', (tester) => run(tester, () async {
+    await seed(tester);
+    await openForm(tester);
+    await tester.enterText(find.byKey(const Key('amount')), '100');
+    await tester.tap(find.text('Add expense'));
+    await settle(tester);
+    expect(
+      find.descendant(of: find.byKey(const Key('category')), matching: find.text('Pick a category')),
+      findsOneWidget,
+    );
+    expect(await saved(tester), isEmpty);
+
+    await tester.tap(find.byKey(const Key('category')));
+    await settle(tester);
+    await tester.tap(find.text('Food').last);
+    await settle(tester);
+    expect(find.text('Pick a category'), findsNothing);
+  }));
+
+  testWidgets('fits a narrow phone with large text and scrolls to an invalid field', (tester) => run(tester, () async {
+    useNarrowPhoneWithLargeText(tester);
+    await seed(tester);
+    await openForm(tester, theme: AppTheme.light);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    await settle(tester);
+    await tester.ensureVisible(find.widgetWithText(ChoiceChip, r'Visa $'));
+    await tester.tap(find.widgetWithText(ChoiceChip, r'Visa $'));
+    await tester.enterText(find.byKey(const Key('amount')), '12345.67');
+    await tester.ensureVisible(find.text('Note (optional)'));
+    await settle(tester);
+    expect(find.text('Category').hitTestable(), findsNothing);
+
+    await tester.tap(find.text('Add expense'));
+    await settle(tester);
+    expect(find.text('Pick a category').hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
   }));
 }

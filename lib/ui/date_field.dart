@@ -1,6 +1,8 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/spacing.dart';
+
 /// Shows a date and opens the date picker to change it.
 class DateField extends StatelessWidget {
   const DateField({super.key, required this.label, required this.date, required this.onChanged});
@@ -20,11 +22,15 @@ class DateField extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => ListTile(
-        contentPadding: EdgeInsets.zero,
-        leading: const Icon(Icons.event),
-        title: Text(DateFormat.yMMMd().format(date)),
-        subtitle: Text(label),
-        onTap: () => _pick(context),
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(Radii.md),
+          onTap: () => _pick(context),
+          child: InputDecorator(
+            decoration: InputDecoration(labelText: label, suffixIcon: const Icon(Icons.event)),
+            child: Text(DateFormat.yMMMd().format(date), style: Theme.of(context).textTheme.bodyLarge),
+          ),
+        ),
       );
 }
