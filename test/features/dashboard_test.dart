@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,7 +16,7 @@ import '../ui/pump.dart';
 void main() {
   final now = DateTime.now();
   final month = YearMonth.fromDate(now).key;
-  const names = {1: 'Rent', 2: 'Food', 3: 'Fun', 4: 'Gifts'};
+  const names = {1: 'Rent', 2: 'Food', 3: 'Fun', 4: 'Gifts', 5: 'Travel', 6: 'Pets', 7: 'Books'};
   late List<String> taps;
   setUp(() => taps = []);
 
@@ -71,7 +72,7 @@ void main() {
       txs: [expense(1, 7400), expense(2, 7500), expense(3, 10500), expense(4, 5000)],
       assigned: {1: 10000, 2: 10000, 3: 10000},
     );
-    for (final name in names.values) {
+    for (final name in names.values.take(4)) {
       expect(find.text(name), findsOneWidget);
     }
     expect(find.text('Q 74.00'), findsOneWidget);
@@ -103,6 +104,50 @@ void main() {
     ]);
     expect(find.text('Rent'), findsOneWidget);
     expect(find.text('0%'), findsOneWidget);
+    expect(find.byType(PieChart), findsNothing);
+  });
+
+  PieChart donut(WidgetTester tester) => tester.widget<PieChart>(find.byType(PieChart));
+
+  for (final (count, otherSpent) in [(4, null), (5, null), (6, 200), (7, 300)]) {
+    testWidgets('donut with $count categories ${otherSpent == null ? 'names them all' : 'groups the smallest'}',
+        (tester) async {
+      tester.view.physicalSize = const Size(2400, 4800); // Tall enough to build every row.
+      addTearDown(tester.view.reset);
+      await pump(tester, txs: [for (var id = 1; id <= count; id++) expense(id, (8 - id) * 100)]);
+
+      final amounts = [for (final section in donut(tester).data.sections) section.value];
+      expect(amounts, [700, 600, 500, 400, if (count > 4) 300, ?otherSpent]);
+      expect(find.textContaining('Other · '), otherSpent == null ? findsNothing : findsOneWidget);
+      for (final name in names.values.take(count)) {
+        expect(find.text(name), findsOneWidget, reason: 'the list keeps every category');
+      }
+    });
+  }
+
+  testWidgets('donut describes every slice to screen readers', (tester) async {
+    await pump(tester, txs: [for (var id = 1; id <= 6; id++) expense(id, id == 1 ? 5000 : 1000)]);
+    expect(
+      find.bySemanticsLabel(
+          'Spending by category: Rent 50%, Food 10%, Fun 10%, Gifts 10%, Travel 10%, Other 10%'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('donut is hidden without spending', (tester) async {
+    await pump(tester, earned: 1000);
+    expect(find.byType(PieChart), findsNothing);
+  });
+
+  testWidgets('donut animates unless motion is reduced', (tester) async {
+    await pump(tester, txs: [expense(1, 5000)]);
+    expect(donut(tester).duration, isNot(Duration.zero));
+
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await tester.pump();
+    expect(donut(tester).duration, Duration.zero);
   });
 
   testWidgets('changing the month keeps the card statement on today', (tester) async {
@@ -160,7 +205,7 @@ void main() {
       await pump(
         tester,
         earned: filled ? 123456700 : 0,
-        txs: filled ? [expense(1, 98765400), expense(2, 45678900)] : const [],
+        txs: filled ? [expense(1, 98765400), for (var id = 2; id <= 7; id++) expense(id, 45678900)] : const [],
         assigned: filled ? {1: 100000000, 2: 1000} : const {},
         cards: [
           if (filled)
