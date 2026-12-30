@@ -165,6 +165,8 @@ void main() {
   testWidgets('fits a narrow phone with large text and scrolls to an invalid field', (tester) => run(tester, () async {
     useNarrowPhoneWithLargeText(tester);
     await seed(tester);
+    const longName = 'Food, groceries and eating out';
+    await tester.runAsync(() => CategoryRepository(db).create(longName));
     await openForm(tester, theme: AppTheme.light);
     tester.view.viewInsets = const FakeViewPadding(bottom: 300);
     await settle(tester);
@@ -178,6 +180,11 @@ void main() {
     await tester.tap(find.text('Add expense'));
     await settle(tester);
     expect(find.text('Pick a category').hitTestable(), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('category')));
+    await settle(tester);
+    await tester.tap(find.text(longName).last);
+    await settle(tester);
     expect(tester.takeException(), isNull);
   }));
 }

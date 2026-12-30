@@ -9,7 +9,7 @@ typedef Pocket = ({int? cardId, Currency currency});
 
 const Pocket cashPocket = (cardId: null, currency: Currency.gtq);
 
-/// One chip for cash and one for each pocket of [cards].
+/// "Paid with": one chip for cash and one for each pocket of [cards].
 class PocketChips extends StatelessWidget {
   const PocketChips({super.key, required this.cards, required this.selected, required this.onSelected});
 
@@ -18,17 +18,24 @@ class PocketChips extends StatelessWidget {
   final ValueChanged<Pocket> onSelected;
 
   @override
-  Widget build(BuildContext context) => Wrap(
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         spacing: Spacing.sm,
-        runSpacing: Spacing.sm,
         children: [
-          _chip('Cash', cashPocket),
-          for (final card in cards)
-            for (final currency in card.currencies)
-              _chip(
-                card.currencies.length > 1 ? '${card.name} ${currency.symbol}' : card.name,
-                (cardId: card.id, currency: currency),
-              ),
+          Text('Paid with', style: Theme.of(context).textTheme.bodyMedium),
+          Wrap(
+            spacing: Spacing.sm,
+            runSpacing: Spacing.sm,
+            children: [
+              _chip('Cash', cashPocket),
+              for (final card in cards)
+                for (final currency in card.currencies)
+                  _chip(
+                    card.currencies.length > 1 ? '${card.name} ${currency.symbol}' : card.name,
+                    (cardId: card.id, currency: currency),
+                  ),
+            ],
+          ),
         ],
       );
 

@@ -25,6 +25,8 @@ class AmountField extends StatelessWidget {
 
   static String initialText(int? cents) => cents == null || cents == 0 ? '' : (cents / 100).toStringAsFixed(2);
 
+  static const _hint = '0.00';
+
   String get _prefix => '${currency.symbol} ';
 
   @override
@@ -34,7 +36,7 @@ class AmountField extends StatelessWidget {
       builder: (context, constraints) => ValueListenableBuilder(
         valueListenable: controller,
         builder: (context, value, _) {
-          final style = _styleThatFits(context, value.text, constraints.maxWidth);
+          final style = _styleThatFits(context, value.text.isEmpty ? _hint : value.text, constraints.maxWidth);
           final colors = Theme.of(context).colorScheme;
           return _field(
             InputDecoration(
@@ -43,7 +45,7 @@ class AmountField extends StatelessWidget {
               floatingLabelBehavior: FloatingLabelBehavior.always,
               prefixText: _prefix,
               prefixStyle: style.copyWith(color: colors.onSurfaceVariant),
-              hintText: '0.00',
+              hintText: _hint,
               hintStyle: style.copyWith(color: colors.outline),
               border: InputBorder.none,
               contentPadding: EdgeInsets.zero,
@@ -85,7 +87,11 @@ class AmountField extends StatelessWidget {
 
   static double _width(BuildContext context, String text, TextStyle style) {
     final painter = TextPainter(
-      text: TextSpan(text: text, style: style),
+      // Text widgets apply the bold text setting themselves; a painter doesn't.
+      text: TextSpan(
+        text: text,
+        style: MediaQuery.boldTextOf(context) ? style.copyWith(fontWeight: FontWeight.bold) : style,
+      ),
       textDirection: Directionality.of(context),
       textScaler: MediaQuery.textScalerOf(context),
       maxLines: 1,

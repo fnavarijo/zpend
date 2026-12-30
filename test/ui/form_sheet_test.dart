@@ -20,7 +20,7 @@ void main() {
                 title: 'New thing',
                 actionLabel: 'Save',
                 onAction: () => saved++,
-                child: Column(children: [for (var i = 0; i < 12; i++) TextField(key: Key('field $i'))]),
+                children: [for (var i = 0; i < 12; i++) TextField(key: Key('field $i'))],
               ),
             ),
             child: const Text('open'),
@@ -48,5 +48,42 @@ void main() {
 
     await tester.tap(button);
     expect(saved, 1);
+  });
+
+  testWidgets('an invalid form scrolls to the topmost invalid field', (tester) async {
+    final form = GlobalKey<FormState>();
+    Widget field(String name) => TextFormField(
+          key: Key(name),
+          decoration: InputDecoration(labelText: name),
+          validator: (_) => '$name is required',
+        );
+    Future<void> pump({required bool showFirst}) => tester.pumpWidget(MaterialApp(
+          theme: AppTheme.light,
+          home: Scaffold(
+            body: Form(
+              key: form,
+              child: FormSheet(
+                title: 'New thing',
+                actionLabel: 'Save',
+                onAction: () => validateAndReveal(form.currentState!),
+                children: [
+                  if (showFirst) field('first'),
+                  const SizedBox(height: 700),
+                  field('last'),
+                ],
+              ),
+            ),
+          ),
+        ));
+    // The first field appears later, so the form knows about it last.
+    await pump(showFirst: false);
+    await pump(showFirst: true);
+    await tester.ensureVisible(find.byKey(const Key('last')));
+    await tester.pumpAndSettle();
+    expect(find.text('first').hitTestable(), findsNothing);
+
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('first is required').hitTestable(), findsOneWidget);
   });
 }
