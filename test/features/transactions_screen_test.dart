@@ -75,6 +75,20 @@ void main() {
     expect(tops, [...tops]..sort());
   });
 
+  testWidgets('shows only the expenses of the selected month', (tester) async {
+    await pump(tester, txs: [
+      expense(2, day(4), amount: 200),
+      expense(1, DateTime(now.year, now.month - 1, 4), amount: 100),
+    ]);
+    expect(find.text('Q 2.00'), findsOneWidget);
+    expect(find.text('Q 1.00'), findsNothing);
+
+    await tester.tap(find.byTooltip('Previous month'));
+    await tester.pump();
+    expect(find.text('Q 2.00'), findsNothing);
+    expect(find.text('Q 1.00'), findsOneWidget);
+  });
+
   testWidgets('rows show the payment method and note, with amounts aligned right', (tester) async {
     await pump(tester, txs: [
       expense(2, day(4), amount: 123456, cardId: 1, note: 'Team lunch'),
@@ -117,6 +131,7 @@ void main() {
   testWidgets('screen readers can delete without swiping', (tester) async {
     await pump(tester, txs: [expense(1, day(4))]);
     final node = tester.getSemantics(find.text('Food'));
+    expect(node.label, isNot(contains(DateFormat.MMMEd().format(day(4)))), reason: 'the date is read on its own');
     tester.binding.performSemanticsAction(SemanticsActionEvent(
       type: SemanticsAction.customAction,
       viewId: tester.view.viewId,
@@ -163,6 +178,21 @@ void main() {
     await tester.pump();
     expect(find.text('Food'), findsOneWidget);
   });
+
+  for (final scale in [1.0, 1.3]) {
+    testWidgets('category and amount share a line on a narrow phone at text scale $scale', (tester) async {
+      useNarrowPhoneWithLargeText(tester);
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      await pump(tester, txs: [expense(2, day(4), amount: 12345678901234), expense(1, day(4), amount: 500)]);
+
+      expect(tester.takeException(), isNull);
+      final long = tester.getRect(find.text('Q 123,456,789,012.34'));
+      final short = tester.getRect(find.text('Q 5.00'));
+      expect(long.left, greaterThan(100), reason: 'the category keeps some room');
+      expect(long.right, closeTo(short.right, 0.1));
+      expect(tester.getRect(find.text('Food').last).center.dy, closeTo(short.center.dy, 1));
+    });
+  }
 
   for (final (label, filled) in [('filled', true), ('empty', false)]) {
     testWidgets('$label list fits a narrow phone with large text', (tester) async {

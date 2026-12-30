@@ -72,8 +72,7 @@ class _TransactionsContent extends StatelessWidget {
               // Keeps at most one row open.
               : SlidableAutoCloseBehavior(
                   child: ListView(
-                    // Room at the bottom so the last row can scroll clear of the add button.
-                    padding: const EdgeInsets.only(bottom: 96),
+                    padding: const EdgeInsets.only(bottom: Spacing.belowList),
                     children: [
                       for (final MapEntry(key: day, value: dayTxs) in days.entries)
                         Column(

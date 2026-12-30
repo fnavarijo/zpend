@@ -12,7 +12,8 @@ class AmountText extends StatelessWidget {
   final int cents;
   final Currency currency;
 
-  /// Quetzal value of a foreign amount, shown after it.
+  /// Approximate quetzal value, shown after the amount. Only for a single
+  /// foreign expense, never for a total.
   final int? estimate;
 
   /// Defaults to the surrounding text style.

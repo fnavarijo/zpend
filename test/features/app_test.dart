@@ -96,4 +96,30 @@ void main() {
     expect(find.text('Q 120.00'), findsOneWidget);
     expect(find.text(r'$100.00 · ≈ Q 785.00'), findsOneWidget);
   }));
+
+  testWidgets('deleting an expense removes it and leaves the others usable', (tester) => run(tester, () async {
+    await tester.runAsync(() async {
+      final food = await CategoryRepository(db).create('Food');
+      final fun = await CategoryRepository(db).create('Fun');
+      final tx = TransactionRepository(db);
+      await tx.add(date: DateTime.now(), amount: 100, categoryId: food);
+      await tx.add(date: DateTime.now(), amount: 200, categoryId: fun);
+    });
+    await tester.pumpWidget(app());
+    await settle(tester);
+    await tester.tap(find.text('Expenses'));
+    await settle(tester);
+
+    await tester.drag(find.text('Food'), const Offset(-300, 0));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await settle(tester);
+    expect(find.text('Food'), findsNothing);
+    final left = await tester.runAsync(TransactionRepository(db).getAll);
+    expect([for (final t in left!) t.amount], [200]);
+
+    await tester.tap(find.text('Fun'));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit expense'), findsOneWidget);
+  }));
 }

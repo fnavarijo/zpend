@@ -30,8 +30,6 @@ class ExpenseRow extends StatelessWidget {
     final text = theme.textTheme;
     final colors = theme.colorScheme;
     return Slidable(
-      // Every row shares one group, so opening a row closes the others.
-      groupTag: ExpenseRow,
       endActionPane: ActionPane(
         motion: const ScrollMotion(),
         extentRatio: 0.3,
@@ -46,6 +44,8 @@ class ExpenseRow extends StatelessWidget {
         ],
       ),
       child: Semantics(
+        // Otherwise a day's only row merges with the header above it.
+        container: true,
         // Screen readers can't swipe a row open.
         customSemanticsActions: {const CustomSemanticsAction(label: 'Delete'): onDelete},
         child: ListTile(
@@ -75,9 +75,16 @@ class _CategoryAndAmount extends StatelessWidget {
   final String category;
   final Widget amount;
 
+  /// Above this text scale, a `$` amount and its estimate leave too little
+  /// room for the category on a 360 dp phone.
+  static const _maxInlineTextScale = 1.3;
+
+  /// Leaves room for the category beside a very long amount, which shrinks.
+  static const _maxAmountWidth = 0.7;
+
   @override
   Widget build(BuildContext context) {
-    if (MediaQuery.textScalerOf(context).scale(1) > 1.3) {
+    if (MediaQuery.textScalerOf(context).scale(1) > _maxInlineTextScale) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -91,8 +98,10 @@ class _CategoryAndAmount extends StatelessWidget {
         spacing: Spacing.sm,
         children: [
           Expanded(child: Text(category)),
-          // Always leaves room for the category beside a very long amount.
-          ConstrainedBox(constraints: BoxConstraints(maxWidth: constraints.maxWidth * 0.7), child: amount),
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: constraints.maxWidth * _maxAmountWidth),
+            child: amount,
+          ),
         ],
       ),
     );
